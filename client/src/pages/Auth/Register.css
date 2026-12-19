@@ -1,0 +1,12 @@
+.register__form { display: grid; gap: 16px; }
+.register__roles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.register__role {
+  display: flex; align-items: center; gap: 10px; padding: 12px; text-align: left;
+  background: var(--white); border: 1px solid var(--border); border-radius: var(--radius);
+  color: var(--text); font-size: 13px; font-weight: 500;
+  transition: border-color var(--transition), background var(--transition);
+}
+.register__role:hover { border-color: #cdd6d1; }
+.register__role.is-active { border-color: var(--secondary); background: var(--secondary-50); color: var(--primary); }
+.register__role svg { color: var(--muted); flex: none; }
+.register__role.is-active svg { color: var(--secondary-700); }

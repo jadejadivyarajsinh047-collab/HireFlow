@@ -1,0 +1,4 @@
+.form-alert { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: var(--radius); font-size: 13px; line-height: 1.45; }
+.form-alert svg { flex: none; margin-top: 2px; }
+.form-alert--error { background: var(--danger-50); color: var(--danger); }
+.form-alert--success { background: var(--secondary-50); color: var(--secondary-700); }

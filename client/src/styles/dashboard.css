@@ -1,0 +1,55 @@
+/* Shared layout helpers for all dashboard pages */
+.grid-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 20px; }
+.cols-2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; align-items: start; }
+.stack { display: grid; gap: 16px; }
+.row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.row--between { justify-content: space-between; }
+.muted { color: var(--muted); }
+.small { font-size: 12px; }
+.strong { font-weight: 600; color: var(--primary); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { background: var(--primary-50); color: var(--primary); border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 500; }
+.chip--ok { background: var(--secondary-50); color: var(--secondary-700); }
+.chip--miss { background: var(--danger-50); color: var(--danger); }
+.toolbar { display: grid; grid-template-columns: 2fr 1.2fr 1fr 1fr auto; gap: 10px; align-items: end; margin-bottom: 18px; }
+.list { list-style: none; margin: 0; padding: 0; }
+.list__item { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 13px 18px; border-bottom: 1px solid var(--border); }
+.list__item:last-child { border-bottom: 0; }
+.list__item:hover { background: var(--bg); }
+.data-table { width: 100%; }
+.data-table th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; padding: 10px 18px; border-bottom: 1px solid var(--border); background: var(--bg); }
+.data-table td { padding: 12px 18px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.data-table tr:last-child td { border-bottom: 0; }
+.table-wrap { overflow-x: auto; }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.form-grid .span-2 { grid-column: 1 / -1; }
+.score { display: inline-grid; place-items: center; min-width: 44px; height: 28px; border-radius: 14px; font-weight: 700; font-size: 13px; }
+.score--success { background: var(--secondary-50); color: var(--secondary-700); }
+.score--info { background: var(--info-50); color: var(--info); }
+.score--warning { background: var(--warning-50); color: var(--warning); }
+.score--danger { background: var(--danger-50); color: var(--danger); }
+.bar { height: 8px; border-radius: 4px; background: var(--primary-50); overflow: hidden; }
+.bar > span { display: block; height: 100%; background: var(--secondary); border-radius: 4px; }
+.pager { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 20px; }
+.link { color: var(--secondary-700); font-weight: 600; }
+.link:hover { text-decoration: underline; }
+
+@media (max-width: 900px) {
+  .cols-2 { grid-template-columns: 1fr; }
+  .toolbar { grid-template-columns: 1fr 1fr; }
+  .form-grid { grid-template-columns: 1fr; }
+}
+.job-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+.detail-meta { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 20px; color: var(--muted); }
+.detail-meta li { display: inline-flex; align-items: center; gap: 6px; }
+.bullets { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+.row-edit { padding-bottom: 16px; border-bottom: 1px dashed var(--border); align-items: end; }
+.row-edit:last-child { border-bottom: 0; padding-bottom: 0; }
+.correct-tick { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--border); background: var(--white); color: transparent; display: grid; place-items: center; flex: none; }
+.correct-tick.is-on { background: var(--secondary); border-color: var(--secondary); color: #fff; }
+
+/* Phase 6-7 */
+.paybox { font-size: 28px; font-weight: 700; color: var(--primary); margin: 4px 0; }
+.list__item.is-unread { background: var(--secondary-50); }
+.icon-btn { border: 0; background: transparent; color: var(--muted); padding: 6px; border-radius: 6px; cursor: pointer; display: inline-grid; place-items: center; }
+.icon-btn:hover { background: var(--danger-50); color: var(--danger); }

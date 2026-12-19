@@ -1,0 +1,5 @@
+.stat-card { display: flex; gap: 14px; align-items: center; background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px 18px; }
+.stat-card__icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: var(--radius); background: var(--secondary-50); color: var(--secondary-700); flex: none; }
+.stat-card__value { font: 700 24px var(--font-display); color: var(--primary); line-height: 1.1; }
+.stat-card__label { color: var(--muted); font-size: 13px; }
+.stat-card__hint { color: var(--muted); font-size: 12px; }

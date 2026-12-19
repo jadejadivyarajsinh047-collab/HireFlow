@@ -1,0 +1,16 @@
+.flow { padding: 96px 0; background: var(--primary); color: #d5e0e6; }
+.flow__head { max-width: 560px; margin-bottom: 56px; }
+.flow__head h2 { color: var(--white); font-size: 34px; }
+.flow__head p { margin-top: 10px; color: #9db1bc; font-size: 16px; }
+.flow__track { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; position: relative; }
+.flow__track::before { content: ''; position: absolute; top: 15px; left: 16px; right: 16px; height: 1px; background: rgba(255, 255, 255, 0.18); }
+.flow__track li { position: relative; }
+.flow__dot { position: relative; display: grid; place-items: center; width: 31px; height: 31px; border-radius: 50%; background: var(--secondary); color: var(--white); font-weight: 700; font-size: 13px; margin-bottom: 18px; box-shadow: 0 0 0 5px var(--primary); }
+.flow__track h3 { color: var(--white); font-size: 15px; margin-bottom: 6px; }
+.flow__track p { font-size: 13px; color: #9db1bc; line-height: 1.5; }
+@media (max-width: 960px) {
+  .flow { padding: 64px 0; }
+  .flow__track { grid-template-columns: 1fr 1fr; gap: 28px 20px; }
+  .flow__track::before { display: none; }
+}
+@media (max-width: 520px) { .flow__track { grid-template-columns: 1fr; } }

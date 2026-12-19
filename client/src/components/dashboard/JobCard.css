@@ -1,0 +1,6 @@
+.job-card { display: grid; gap: 12px; background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px; transition: border-color var(--transition), box-shadow var(--transition); }
+.job-card:hover { border-color: var(--secondary); box-shadow: var(--shadow); }
+.job-card__top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+.job-card h3 { font-size: 16px; }
+.job-card__meta { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--muted); font-size: 13px; }
+.job-card__meta li { display: inline-flex; align-items: center; gap: 5px; }

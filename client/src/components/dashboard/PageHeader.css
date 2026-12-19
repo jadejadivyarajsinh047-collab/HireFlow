@@ -1,0 +1,4 @@
+.page-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+.page-header h1 { font-size: 24px; }
+.page-header p { color: var(--muted); margin-top: 4px; }
+.page-header__actions { display: flex; gap: 8px; flex-wrap: wrap; }

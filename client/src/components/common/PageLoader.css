@@ -1,0 +1,7 @@
+.page-loader { min-height: 40vh; display: grid; place-items: center; }
+.page-loader__bar { width: 120px; height: 3px; border-radius: 3px; background: var(--border); position: relative; overflow: hidden; }
+.page-loader__bar::after {
+  content: ''; position: absolute; inset: 0; width: 40%; background: var(--secondary);
+  animation: page-loader-slide 1s ease-in-out infinite;
+}
+@keyframes page-loader-slide { from { transform: translateX(-100%); } to { transform: translateX(300%); } }

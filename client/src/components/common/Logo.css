@@ -1,0 +1,6 @@
+.logo { display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 800; font-size: 18px; letter-spacing: -0.03em; color: var(--primary); }
+.logo__bg { fill: var(--primary); }
+.logo__mark { fill: none; stroke: var(--secondary); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.logo--light { color: var(--white); }
+.logo--light .logo__bg { fill: var(--secondary); }
+.logo--light .logo__mark { stroke: var(--white); }

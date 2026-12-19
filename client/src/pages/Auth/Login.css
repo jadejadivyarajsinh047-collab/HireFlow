@@ -1,0 +1,3 @@
+.login__form { display: grid; gap: 16px; }
+.login__forgot { justify-self: end; font-size: 13px; color: var(--secondary-700); font-weight: 500; margin-top: -8px; }
+.login__forgot:hover { text-decoration: underline; }

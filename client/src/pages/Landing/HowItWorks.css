@@ -1,0 +1,13 @@
+.how { padding: 96px 0; }
+.how__head { max-width: 560px; margin-bottom: 48px; }
+.how__head h2 { font-size: 34px; }
+.how__head p { color: var(--muted); margin-top: 10px; font-size: 16px; }
+.how__steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.how__steps li { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; position: relative; transition: border-color var(--transition), transform var(--transition); }
+.how__steps li:hover { border-color: #cdd6d1; transform: translateY(-2px); }
+.how__steps svg { color: var(--secondary); margin-bottom: 18px; }
+.how__num { position: absolute; top: 20px; right: 22px; font-family: var(--font-display); font-weight: 700; font-size: 13px; color: var(--muted); }
+.how__steps h3 { font-size: 17px; margin-bottom: 8px; }
+.how__steps p { color: var(--muted); font-size: 14px; line-height: 1.6; }
+@media (max-width: 960px) { .how__steps { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .how { padding: 64px 0; } .how__steps { grid-template-columns: 1fr; } }
