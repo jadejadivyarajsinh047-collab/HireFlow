@@ -9,7 +9,6 @@ import { logActivity, notify } from '../services/activity.js';
 import { toCsv } from '../services/csv.js';
 import { buildIcs } from '../services/ics.js';
 import { stageAllowed } from '../services/pipeline.js';
-import { callAccess } from '../services/callAccess.js';
 
 const STAGE_LABEL = { applied: 'Applied', screening: 'Screening', aptitude: 'Aptitude test', technical: 'Technical round', hr: 'HR round', selected: 'Selected', rejected: 'Not selected' };
 const sendCsv = (res, name, csv) => {
@@ -92,26 +91,11 @@ export const bulkStage = asyncHandler(async (req, res) => {
 export const cloneJob = asyncHandler(async (req, res) => {
   const src = (await ownedJob(req, req.params.id)).toObject();
   const copy = await Job.create({
-    ...['companyName', 'description', 'responsibilities', 'requiredSkills', 'preferredSkills', 'location', 'workMode', 'employmentType', 'minExperience', 'maxExperience', 'salaryMin', 'salaryMax', 'openings', 'applicationFee', 'pipeline'].reduce((o, k) => ({ ...o, [k]: src[k] }), {}),
+    ...['companyName', 'description', 'responsibilities', 'requiredSkills', 'preferredSkills', 'location', 'workMode', 'employmentType', 'minExperience', 'maxExperience', 'salaryMin', 'salaryMax', 'openings', 'pipeline'].reduce((o, k) => ({ ...o, [k]: src[k] }), {}),
     title: `${src.title} (copy)`.slice(0, 120), recruiter: src.recruiter, status: 'draft',
   });
   logActivity(req, 'job.clone', 'Job', copy._id);
   res.status(201).json({ success: true, job: copy });
-});
-
-// ---- video call page header + access check (also keeps the login token fresh during long calls)
-export const callInfo = asyncHandler(async (req, res) => {
-  const iv = await Interview.findById(req.params.id).populate('job', 'title companyName').populate('candidate', 'name').populate('interviewer', 'name').lean();
-  if (!iv || !iv.candidate || !iv.interviewer || !iv.job) throw new AppError('Interview not found', 404);
-  // callAccess compares plain ids, but candidate/interviewer are populated into objects above
-  const access = callAccess({ ...iv, candidate: iv.candidate._id, interviewer: iv.interviewer._id }, req.user._id);
-  if (access.error === 'Interview not found') throw new AppError('Interview not found', 404);
-  const isInterviewer = String(iv.interviewer._id) === String(req.user._id);
-  res.json({
-    success: true, access: { ok: access.ok, error: access.error, opensAt: access.opensAt }, role: isInterviewer ? 'interviewer' : 'candidate',
-    title: iv.job.title, company: iv.job.companyName, round: iv.round, scheduledAt: iv.scheduledAt, durationMinutes: iv.durationMinutes,
-    other: { name: isInterviewer ? iv.candidate.name : iv.interviewer.name },
-  });
 });
 
 // ---- admin

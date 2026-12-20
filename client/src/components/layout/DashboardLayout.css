@@ -19,7 +19,9 @@
 .dl__scrim { display: none; }
 
 @media (max-width: 900px) {
-  .dl__side { transform: translateX(-100%); transition: transform 200ms ease; }
+  .dl__side { width: min(82vw, 290px); overflow-y: auto; overscroll-behavior: contain; padding-bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-100%); transition: transform 200ms ease; }
+  .dl__link { min-height: 44px; }
+  .dl__menu { min-width: 44px; min-height: 44px; margin-left: -10px; }
   .dl__side.is-open { transform: none; box-shadow: var(--shadow-lg); }
   .dl__scrim { display: block; position: fixed; inset: 0; background: rgba(15, 34, 48, 0.4); z-index: 45; }
   .dl__main { margin-left: 0; }

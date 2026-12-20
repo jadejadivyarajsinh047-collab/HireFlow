@@ -6,7 +6,7 @@ import './AuthLayout.css';
 const points = [
   { icon: Sparkles, text: 'Transparent AI match scores with a full skills breakdown' },
   { icon: Workflow, text: 'One pipeline from application to offer' },
-  { icon: ShieldCheck, text: 'Server-verified payments and proctored aptitude tests' },
+  { icon: ShieldCheck, text: 'Proctored aptitude tests and structured interviews' },
 ];
 
 export default function AuthLayout({ title, subtitle, children, footer }) {

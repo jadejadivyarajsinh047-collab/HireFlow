@@ -24,7 +24,6 @@ export const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : '');
 export const initials = (name = '') => name.split(' ').filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join('');
 export const scoreTone = (n) => (n >= 80 ? 'success' : n >= 60 ? 'info' : n >= 40 ? 'warning' : 'danger');
 
-export const formatRupees = (paise) => `₹${((paise || 0) / 100).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
 export const formatDateTime = (d) => (d ? new Date(d).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—');
 // value for <input type="datetime-local"> in local time
 export const toLocalInput = (d) => { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 16); };
@@ -34,9 +33,5 @@ export const OPTIONAL_STAGES = ['screening', 'aptitude', 'technical', 'hr'];
 export const pipelineOf = (job) => (Array.isArray(job?.pipeline) ? OPTIONAL_STAGES.filter((s) => job.pipeline.includes(s)) : [...OPTIONAL_STAGES]);
 export const stagesFor = (job) => ['applied', ...pipelineOf(job), 'selected', 'rejected'];
 
-// In-app video call window: 15 min before the start until 60 min after the scheduled end (same rule as the server).
-export function canJoinCall(iv, now = Date.now()) {
-  if (!iv || iv.status !== 'scheduled' || iv.mode !== 'video') return false;
-  const start = new Date(iv.scheduledAt).getTime();
-  return now >= start - 15 * 60000 && now <= start + (iv.durationMinutes + 60) * 60000;
-}
+// Where an interview takes place. 'video' means an online meeting through an external link; 'phone' only exists on older records.
+export const interviewWhere = (iv) => (iv.mode === 'onsite' ? iv.location : iv.mode === 'phone' ? 'Phone call' : 'Online meeting');

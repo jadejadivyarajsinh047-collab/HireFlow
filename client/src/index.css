@@ -67,6 +67,14 @@ table { border-collapse: collapse; width: 100%; }
 }
 .container { width: 100%; max-width: 1160px; margin: 0 auto; padding: 0 24px; }
 
+/* Phones: 16px inputs stop iOS zooming into a focused field; 44px tap targets */
+@media (max-width: 700px) {
+  input, select, textarea { font-size: 16px; }
+  .btn, .field__control, select, .icon-btn { min-height: 44px; }
+  .icon-btn { min-width: 44px; }
+  .container { padding: 0 16px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }

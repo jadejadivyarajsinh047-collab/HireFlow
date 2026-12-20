@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 // In production the API lives on another domain (Render). Set VITE_API_URL there, e.g. https://hireflow-api.onrender.com
-// In local dev leave it unset: Vite proxies /api and /socket.io to localhost:5000.
+// In local dev leave it unset: Vite proxies /api to localhost:5000.
 export const SERVER_URL = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
 export const API_BASE = `${SERVER_URL}/api`;
 

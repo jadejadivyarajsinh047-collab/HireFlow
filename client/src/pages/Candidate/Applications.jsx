@@ -9,17 +9,15 @@ import DataState from '../../components/dashboard/DataState';
 import EmptyState from '../../components/dashboard/EmptyState';
 import StageBadge from '../../components/dashboard/StageBadge';
 import ScoreBadge from '../../components/dashboard/ScoreBadge';
-import Badge from '../../components/dashboard/Badge';
 import Button from '../../components/common/Button';
 import FormAlert from '../../components/common/FormAlert';
-import PayModal from '../../components/payment/PayModal';
 import PipelineSteps from '../../components/dashboard/PipelineSteps';
-import { STAGE_LABEL, canJoinCall, formatDateTime, formatDate } from '../../utils/format';
+import JoinMeeting from '../../components/dashboard/JoinMeeting';
+import { STAGE_LABEL, formatDateTime, formatDate, interviewWhere } from '../../utils/format';
 
 export default function Applications() {
   const { data, loading, error, reload } = useFetch('/applications/mine');
   const [msg, setMsg] = useState('');
-  const [paying, setPaying] = useState(null);
   const [openId, setOpenId] = useState(null);
 
   const withdraw = async (id) => {
@@ -43,14 +41,13 @@ export default function Applications() {
                   <tbody>
                     {data.applications.map((a) => (
                       <Fragment key={a._id}><tr>
-                        <td><Link className="strong" to={`/candidate/jobs/${a.job?._id}`}>{a.job?.title}</Link><p className="muted small">{a.job?.companyName} · {a.job?.location}</p>
+                        <td data-label="Job"><Link className="strong" to={`/candidate/jobs/${a.job?._id}`}>{a.job?.title}</Link><p className="muted small">{a.job?.companyName} · {a.job?.location}</p>
                           {a.status === 'active' && <PipelineSteps job={a.job} stage={a.stage} history={a.stageHistory} />}
                           <NextStep a={a} /></td>
-                        <td>{formatDate(a.createdAt)}</td>
-                        <td><ScoreBadge score={a.match?.score} />{a.aptitudeScore !== undefined && a.aptitudeScore !== null && <p className="muted small">Aptitude {a.aptitudeScore}%</p>}</td>
-                        <td>{a.status === 'pending_payment' ? <Badge tone="warning">Awaiting payment</Badge> : <StageBadge stage={a.stage} />}</td>
+                        <td data-label="Applied">{formatDate(a.createdAt)}</td>
+                        <td data-label="Match"><ScoreBadge score={a.match?.score} /></td>
+                        <td data-label="Stage"><StageBadge stage={a.stage} /></td>
                         <td style={{ textAlign: 'right' }}>
-                          {a.status === 'pending_payment' && <Button size="sm" onClick={() => setPaying(a)}>Pay ₹{a.job?.applicationFee}</Button>}
                           <Button variant="ghost" size="sm" onClick={() => setOpenId(openId === a._id ? null : a._id)}>{openId === a._id ? 'Hide timeline' : 'Timeline'}</Button>
                           {!['selected', 'rejected'].includes(a.stage) && <Button variant="ghost" size="sm" onClick={() => withdraw(a._id)}>Withdraw</Button>}
                         </td>
@@ -65,7 +62,6 @@ export default function Applications() {
           </Card>
         )}
       </DataState>
-      {paying && <PayModal application={paying} job={paying.job} onClose={() => setPaying(null)} onPaid={() => { setPaying(null); reload(); }} />}
     </>
   );
 }
@@ -80,10 +76,10 @@ function NextStep({ a }) {
   }
   if (['technical', 'hr'].includes(a.stage)) {
     const iv = a.nextInterview;
-    if (!iv) return <div className="next-step"><span>{STAGE_LABEL[a.stage]} round: the recruiter will schedule your video interview soon.</span></div>;
+    if (!iv) return <div className="next-step"><span>{STAGE_LABEL[a.stage]} round: the recruiter will schedule your interview soon.</span></div>;
     return (
       <div className="next-step"><span><strong>{STAGE_LABEL[a.stage]} interview:</strong> {formatDateTime(iv.scheduledAt)} ({iv.durationMinutes} min)</span>
-        {iv.mode === 'video' ? (canJoinCall({ ...iv, status: 'scheduled' }) ? <Button to={`/call/${iv._id}`} size="sm">Join video call</Button> : <span className="muted small">Call opens 15 min before</span>) : <span className="muted small">{iv.mode === 'phone' ? 'Phone call' : iv.location}</span>}</div>
+        {iv.mode === 'video' ? <JoinMeeting interview={iv} /> : <span className="muted small">{interviewWhere(iv)}</span>}</div>
     );
   }
   return null;

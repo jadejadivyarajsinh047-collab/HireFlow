@@ -32,11 +32,11 @@ export default function AdminJobs() {
         <Card padded={false}>
           {(data?.jobs || []).length === 0 ? <EmptyState icon={Briefcase} title="No jobs" /> : (
             <div className="table-wrap"><table className="data-table">
-              <thead><tr><th>Job</th><th>Recruiter</th><th>Posted</th><th>Applicants</th><th>Fee</th><th>Status</th><th /></tr></thead>
+              <thead><tr><th>Job</th><th>Recruiter</th><th>Posted</th><th>Applicants</th><th>Status</th><th /></tr></thead>
               <tbody>{data.jobs.map((j) => (
-                <tr key={j._id}><td><span className="strong">{j.title}</span><p className="muted small">{j.companyName}</p></td>
-                  <td>{j.recruiter?.name}<p className="muted small">{j.recruiter?.email}</p></td><td>{formatDate(j.createdAt)}</td><td>{j.applicationsCount}</td>
-                  <td>{j.applicationFee ? `₹${j.applicationFee}` : 'Free'}</td><td><Badge tone={TONE[j.status]}>{j.status}</Badge></td>
+                <tr key={j._id}><td data-label="Job"><span className="strong">{j.title}</span><p className="muted small">{j.companyName}</p></td>
+                  <td data-label="Recruiter">{j.recruiter?.name}<p className="muted small">{j.recruiter?.email}</p></td><td data-label="Posted">{formatDate(j.createdAt)}</td><td data-label="Applicants">{j.applicationsCount}</td>
+                  <td data-label="Status"><Badge tone={TONE[j.status]}>{j.status}</Badge></td>
                   <td style={{ textAlign: 'right' }}>{j.status !== 'draft' && <Button size="sm" variant="outline" onClick={() => toggle(j)}>{j.status === 'open' ? 'Close' : 'Reopen'}</Button>}</td></tr>))}</tbody>
             </table></div>
           )}

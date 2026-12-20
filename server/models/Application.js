@@ -12,8 +12,7 @@ const applicationSchema = new mongoose.Schema({
   resume: { type: mongoose.Schema.Types.ObjectId, ref: 'Resume', required: true },
   coverNote: { type: String, maxlength: 2000 },
 
-  // pending_payment applications are hidden from recruiters until paid
-  status: { type: String, enum: ['pending_payment', 'active', 'withdrawn'], default: 'active', index: true },
+  status: { type: String, enum: ['active', 'withdrawn'], default: 'active', index: true },
   stage: { type: String, enum: STAGES, default: 'applied', index: true },
   stageHistory: [{ stage: String, at: { type: Date, default: Date.now }, by: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }, note: String }],
 
@@ -32,7 +31,6 @@ const applicationSchema = new mongoose.Schema({
   aptitudePassed: Boolean,
   rating: { type: Number, min: 1, max: 5 },
   notes: [noteSchema],
-  payment: { type: mongoose.Schema.Types.ObjectId, ref: 'Payment' },
   decidedAt: Date,
 }, { timestamps: true });
 

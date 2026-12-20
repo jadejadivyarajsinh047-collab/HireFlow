@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { AlertTriangle, CheckCircle2, Clock, XCircle } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, ChevronDown, Clock } from 'lucide-react';
 import api, { errorMessage } from '../../services/api';
 import Logo from '../../components/common/Logo';
 import Button from '../../components/common/Button';
@@ -21,12 +21,12 @@ export default function TestRunner() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [paper, setPaper] = useState(null); // present while the test is running
-  const [result, setResult] = useState(null);
+  const [submitted, setSubmitted] = useState(false);
   const [starting, setStarting] = useState(false);
 
   useEffect(() => {
     api.get(`/applications/${applicationId}/test`)
-      .then(({ data }) => { setInfo(data); if (data.attempt && data.attempt.status !== 'in_progress') setResult(data.attempt.result); })
+      .then(({ data }) => { setInfo(data); if (data.attempt && data.attempt.status !== 'in_progress') setSubmitted(true); })
       .catch((e) => setError(errorMessage(e)))
       .finally(() => setLoading(false));
   }, [applicationId]);
@@ -35,20 +35,20 @@ export default function TestRunner() {
     setStarting(true); setError('');
     try {
       const { data } = await api.post(`/applications/${applicationId}/test/start`);
-      if (data.finished) setResult(data.result); else setPaper(data);
+      if (data.finished) setSubmitted(true); else setPaper(data);
     } catch (e) { setError(errorMessage(e)); } finally { setStarting(false); }
   };
 
-  const finish = useCallback((res) => { setPaper(null); setResult(res); }, []);
+  const finish = useCallback(() => { setPaper(null); setSubmitted(true); }, []);
 
   return (
     <div className="tr">
       <header className="tr__top"><Logo to="/candidate" /><span className="muted">Aptitude test</span></header>
       <main className="tr__main">
         <DataState loading={loading} error={!info && error}>
-          {info && result && <Result info={info} result={result} />}
-          {info && !result && !paper && <Intro info={info} onStart={start} starting={starting} error={error} resumed={info.attempt?.status === 'in_progress'} />}
-          {paper && !result && <Runner paper={paper} onFinish={finish} />}
+          {info && submitted && <Submitted />}
+          {info && !submitted && !paper && <Intro info={info} onStart={start} starting={starting} error={error} resumed={info.attempt?.status === 'in_progress'} />}
+          {paper && !submitted && <Runner paper={paper} onFinish={finish} />}
         </DataState>
       </main>
     </div>
@@ -88,14 +88,15 @@ function Runner({ paper, onFinish }) {
   const [warn, setWarn] = useState('');
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [listOpen, setListOpen] = useState(false);
   const done = useRef(false);
 
   const submit = useCallback(async () => {
     if (done.current) return;
     done.current = true; setBusy(true);
     try {
-      const { data } = await api.post(`/attempts/${attempt._id}/submit`);
-      onFinish(data.result);
+      await api.post(`/attempts/${attempt._id}/submit`);
+      onFinish();
     } catch (e) { done.current = false; setBusy(false); setWarn(errorMessage(e)); }
   }, [attempt._id, onFinish]);
 
@@ -115,7 +116,7 @@ function Runner({ paper, onFinish }) {
       if (document.visibilityState !== 'hidden' || done.current) return;
       try {
         const { data } = await api.post(`/attempts/${attempt._id}/tab-switch`);
-        if (data.finished) { done.current = true; onFinish(data.result); return; }
+        if (data.finished) { done.current = true; onFinish(); return; }
         setWarn(`You left the test tab (${data.tabSwitches} of ${data.max} allowed). Leaving again may submit your test automatically.`);
       } catch { /* ignore */ }
     };
@@ -131,7 +132,7 @@ function Runner({ paper, onFinish }) {
     setAnswers((a) => { const c = { ...a }; if (next === undefined) delete c[qid]; else c[qid] = next; return c; });
     try { await api.post(`/attempts/${attempt._id}/answer`, { question: qid, selected: next === undefined ? null : next }); }
     catch (e) {
-      if (e.response?.data?.finished) { done.current = true; onFinish(e.response.data.result); return; }
+      if (e.response?.data?.finished) { done.current = true; onFinish(); return; }
       setAnswers((a) => { const c = { ...a }; if (prev === undefined) delete c[qid]; else c[qid] = prev; return c; });
       setWarn(errorMessage(e, 'Could not save that answer. Check your connection.'));
     }
@@ -160,22 +161,26 @@ function Runner({ paper, onFinish }) {
             ))}
           </div>
           <p className="muted small">Select an option again to clear your answer.</p>
-          <div className="row row--between" style={{ marginTop: 18 }}>
+          <div className="tr__pager">
             <Button variant="outline" disabled={idx === 0} onClick={() => setIdx(idx - 1)}>Previous</Button>
             {idx < questions.length - 1
               ? <Button onClick={() => setIdx(idx + 1)}>Next</Button>
               : <Button variant="accent" onClick={() => setConfirm(true)}>Review and submit</Button>}
           </div>
         </section>
-        <aside className="tr__nav">
-          <p className="strong">{answered} of {questions.length} answered</p>
-          <div className="tr__grid">
-            {questions.map((x, i) => (
-              <button key={x._id} onClick={() => setIdx(i)} aria-label={`Question ${i + 1}${answers[x._id] !== undefined ? ', answered' : ''}`}
-                className={`tr__dot ${i === idx ? 'is-current' : ''} ${answers[x._id] !== undefined ? 'is-done' : ''}`}>{i + 1}</button>
-            ))}
+        <aside className={`tr__nav ${listOpen ? 'is-open' : ''}`}>
+          <button type="button" className="tr__navhead" aria-expanded={listOpen} onClick={() => setListOpen((o) => !o)}>
+            <span className="strong">{answered} of {questions.length} answered</span><ChevronDown size={18} aria-hidden />
+          </button>
+          <div className="tr__navbody">
+            <div className="tr__grid">
+              {questions.map((x, i) => (
+                <button key={x._id} onClick={() => { setIdx(i); setListOpen(false); }} aria-label={`Question ${i + 1}${answers[x._id] !== undefined ? ', answered' : ''}`}
+                  className={`tr__dot ${i === idx ? 'is-current' : ''} ${answers[x._id] !== undefined ? 'is-done' : ''}`}>{i + 1}</button>
+              ))}
+            </div>
+            <Button variant="accent" onClick={() => setConfirm(true)} style={{ width: '100%' }}>Submit test</Button>
           </div>
-          <Button variant="accent" onClick={() => setConfirm(true)} style={{ width: '100%' }}>Submit test</Button>
         </aside>
       </div>
       {confirm && (
@@ -189,23 +194,12 @@ function Runner({ paper, onFinish }) {
   );
 }
 
-function Result({ info, result }) {
-  const ok = result.passed;
+function Submitted() {
   return (
     <div className="tr__card">
-      <div className={`tr__badge ${ok ? 'is-pass' : 'is-fail'}`}>{ok ? <CheckCircle2 size={28} /> : <XCircle size={28} />}</div>
-      <h1>{result.percent}%</h1>
-      <p className="muted">{ok ? 'You cleared the cutoff.' : `Below the ${info.test.cutoffPercent}% cutoff.`} The recruiter will review your result and update your application.</p>
-      <div className="tr__stats">
-        <div><strong>{result.correct}</strong><span>Correct</span></div>
-        <div><strong>{result.wrong}</strong><span>Wrong</span></div>
-        <div><strong>{result.unanswered}</strong><span>Skipped</span></div>
-        <div><strong>{result.score}/{result.maxScore}</strong><span>Marks</span></div>
-      </div>
-      <table className="data-table">
-        <thead><tr><th>Section</th><th>Correct</th><th>Marks</th></tr></thead>
-        <tbody>{Object.entries(result.sections || {}).map(([k, s]) => <tr key={k}><td>{SECTION_LABEL[k] || k}</td><td>{s.correct} / {s.correct + s.wrong + s.unanswered}</td><td>{s.score} / {s.max}</td></tr>)}</tbody>
-      </table>
+      <div className="tr__badge is-pass"><CheckCircle2 size={28} /></div>
+      <h1>Test submitted</h1>
+      <p className="muted">The recruiter will review it and update your application.</p>
       <Button to="/candidate/applications">Back to my applications</Button>
     </div>
   );

@@ -47,7 +47,11 @@ export const scheduleInterview = asyncHandler(async (req, res) => {
   if (!stageAllowed(app.job, round)) throw new AppError(`This job's hiring process does not include a ${round === 'hr' ? 'HR' : 'technical'} round`, 400);
   await assertNoConflict({ interviewer: req.user._id, candidate: app.candidate, scheduledAt, durationMinutes });
 
-  const iv = await Interview.create({ application: app._id, job: app.job._id, candidate: app.candidate, interviewer: req.user._id, round, scheduledAt, durationMinutes, mode, meetingLink, location });
+  const online = mode === 'video';
+  const iv = await Interview.create({
+    application: app._id, job: app.job._id, candidate: app.candidate, interviewer: req.user._id,
+    round, scheduledAt, durationMinutes, mode, meetingLink: online ? meetingLink : undefined, location: online ? undefined : location,
+  });
   if (STAGES.indexOf(app.stage) < STAGES.indexOf(round)) {
     app.stage = round; app.stageHistory.push({ stage: round, by: req.user._id }); await app.save();
   }
@@ -76,6 +80,9 @@ export const rescheduleInterview = asyncHandler(async (req, res) => {
   if (iv.status !== 'scheduled') throw new AppError('Only scheduled interviews can be moved', 409);
   const { scheduledAt, durationMinutes = iv.durationMinutes, meetingLink, location } = req.body;
   await assertNoConflict({ interviewer: iv.interviewer, candidate: iv.candidate, scheduledAt, durationMinutes, ignoreId: iv._id });
+  // online interviews need a link (older ones may have none yet), on-site ones need a location
+  if (iv.mode === 'video' && !(meetingLink || iv.meetingLink)) throw new AppError('Add the meeting link', 400);
+  if (iv.mode === 'onsite' && !(location || iv.location)) throw new AppError('Add the location', 400);
   Object.assign(iv, { scheduledAt, durationMinutes, ...(meetingLink ? { meetingLink } : {}), ...(location ? { location } : {}) });
   await iv.save();
   const cand = await User.findById(iv.candidate).select('name email');

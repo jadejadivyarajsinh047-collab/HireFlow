@@ -1,4 +1,4 @@
-import { BarChart3, Clock, Percent, Target, UserCheck } from 'lucide-react';
+import { BarChart3, Clock, Target, UserCheck } from 'lucide-react';
 import useFetch from '../../hooks/useFetch';
 import PageHeader from '../../components/dashboard/PageHeader';
 import StatCard from '../../components/dashboard/StatCard';
@@ -32,7 +32,7 @@ export default function RecruiterAnalytics() {
               {data.perJob.length === 0 ? <p className="muted">No data yet.</p> : (
                 <div className="table-wrap"><table className="data-table">
                   <thead><tr><th>Job</th><th>Applicants</th><th>Hired</th><th>Avg match</th></tr></thead>
-                  <tbody>{data.perJob.map((j) => <tr key={j.job}><td className="strong">{j.job}</td><td>{j.applicants}</td><td>{j.hired}</td><td>{j.avgMatch}%</td></tr>)}</tbody>
+                  <tbody>{data.perJob.map((j) => <tr key={j.job}><td data-label="Job" className="strong">{j.job}</td><td data-label="Applicants">{j.applicants}</td><td data-label="Hired">{j.hired}</td><td data-label="Avg match">{j.avgMatch}%</td></tr>)}</tbody>
                 </table></div>
               )}
             </Card>

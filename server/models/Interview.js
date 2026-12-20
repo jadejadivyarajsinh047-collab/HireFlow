@@ -8,6 +8,7 @@ const interviewSchema = new mongoose.Schema({
   round: { type: String, enum: ['technical', 'hr'], required: true },
   scheduledAt: { type: Date, required: true, index: true },
   durationMinutes: { type: Number, default: 45 },
+  // 'video' = online meeting through an external link; 'phone' is kept only so older records still load
   mode: { type: String, enum: ['video', 'phone', 'onsite'], default: 'video' },
   meetingLink: String,
   location: String,

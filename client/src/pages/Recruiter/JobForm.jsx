@@ -25,7 +25,7 @@ export default function JobForm() {
   const [f, setF] = useState({
     title: '', companyName: user.company?.name || '', description: '', responsibilities: '', requiredSkills: '', preferredSkills: '',
     location: '', workMode: 'onsite', employmentType: 'full-time', minExperience: 0, maxExperience: 0,
-    salaryMin: '', salaryMax: '', openings: 1, applicationFee: 0, deadline: '', status: 'open', pipeline: [...OPTIONAL_STAGES],
+    salaryMin: '', salaryMax: '', openings: 1, deadline: '', status: 'open', pipeline: [...OPTIONAL_STAGES],
   });
   const togglePipe = (s) => setF((x) => ({ ...x, pipeline: x.pipeline.includes(s) ? x.pipeline.filter((k) => k !== s) : [...x.pipeline, s] }));
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }));
@@ -38,7 +38,7 @@ export default function JobForm() {
         title: j.title, companyName: j.companyName, description: j.description, responsibilities: (j.responsibilities || []).join('\n'),
         requiredSkills: j.requiredSkills.join(', '), preferredSkills: j.preferredSkills.join(', '), location: j.location, workMode: j.workMode,
         employmentType: j.employmentType, minExperience: j.minExperience, maxExperience: j.maxExperience, salaryMin: j.salaryMin ?? '', salaryMax: j.salaryMax ?? '',
-        openings: j.openings, applicationFee: j.applicationFee, deadline: j.deadline ? j.deadline.slice(0, 10) : '', status: j.status, pipeline: Array.isArray(j.pipeline) ? j.pipeline : [...OPTIONAL_STAGES],
+        openings: j.openings, deadline: j.deadline ? j.deadline.slice(0, 10) : '', status: j.status, pipeline: Array.isArray(j.pipeline) ? j.pipeline : [...OPTIONAL_STAGES],
       });
     }).catch((e) => setServerError(errorMessage(e))).finally(() => setLoading(false));
   }, [id, editing]);
@@ -95,7 +95,6 @@ export default function JobForm() {
           <div className="form-grid">
             <Field label="Salary min (₹ per year)" type="number" min="0" value={f.salaryMin} onChange={set('salaryMin')} />
             <Field label="Salary max (₹ per year)" type="number" min="0" value={f.salaryMax} onChange={set('salaryMax')} error={errors.salaryMax} />
-            <Field label="Application fee (₹)" type="number" min="0" max="100000" value={f.applicationFee} onChange={set('applicationFee')} hint="0 means free to apply." error={errors.applicationFee} />
             <Field label="Application deadline" type="date" value={f.deadline} onChange={set('deadline')} />
             <Field label="Status" as="select" value={f.status} onChange={set('status')}><option value="open">Open</option><option value="draft">Draft</option><option value="closed">Closed</option></Field>
           </div>

@@ -20,7 +20,7 @@ const publicTest = (t, total) => ({
   cutoffPercent: t.cutoffPercent, maxTabSwitches: t.maxTabSwitches,
 });
 
-// Test description and the candidate's attempt status (never any answers).
+// Test description and the candidate's attempt status (never any answers or results: the recruiter reviews those).
 export const testInfo = asyncHandler(async (req, res) => {
   const app = await candidateApplication(req);
   const test = await Test.findOne({ job: app.job._id, isActive: true });
@@ -30,7 +30,7 @@ export const testInfo = asyncHandler(async (req, res) => {
   res.json({
     success: true, job: app.job, stage: app.stage, canStart: app.stage === 'aptitude' && !attempt,
     test: publicTest(test, test.sectionConfig.reduce((n, s) => n + s.count, 0)),
-    attempt: attempt && { _id: attempt._id, status: attempt.status, expiresAt: attempt.expiresAt, result: attempt.status === 'in_progress' ? undefined : attempt.result },
+    attempt: attempt && { _id: attempt._id, status: attempt.status, expiresAt: attempt.expiresAt },
   });
 });
 
@@ -69,10 +69,10 @@ export const startTest = asyncHandler(async (req, res) => {
       attempt = await TestAttempt.findOne({ test: test._id, application: app._id });
     }
   }
-  if (attempt.status !== 'in_progress') return res.json({ success: true, finished: true, result: attempt.result, status: attempt.status });
+  if (attempt.status !== 'in_progress') return res.json({ success: true, finished: true, status: attempt.status });
   if (attempt.expiresAt.getTime() + GRACE_MS < Date.now()) {
     const done = await finalize(attempt, test, 'auto_submitted');
-    return res.json({ success: true, finished: true, result: done.result, status: done.status });
+    return res.json({ success: true, finished: true, status: done.status });
   }
   res.json({ success: true, finished: false, ...(await paper(attempt, test)) });
 });
@@ -104,7 +104,7 @@ async function finalize(attempt, test, status) {
   const app = await Application.findByIdAndUpdate(claimed.application, { aptitudeScore: result.percent, aptitudePassed: result.passed }, { new: true }).populate('job', 'title recruiter');
   if (app) {
     await notify(app.job.recruiter, { type: 'test', title: 'Aptitude test completed', message: `${app.job.title}: scored ${result.percent}% (${result.passed ? 'passed' : 'below cutoff'})`, link: `/recruiter/jobs/${app.job._id}/test` });
-    await notify(claimed.candidate, { type: 'test', title: 'Aptitude test submitted', message: `${app.job.title}: you scored ${result.percent}%`, link: '/candidate/applications' });
+    await notify(claimed.candidate, { type: 'test', title: 'Aptitude test submitted', message: `${app.job.title}: the recruiter will review it and update your application`, link: '/candidate/applications' });
   }
   return claimed;
 }
@@ -114,7 +114,7 @@ export const saveAnswer = asyncHandler(async (req, res) => {
   if (attempt.status !== 'in_progress') throw new AppError('This test has already been submitted', 409);
   if (attempt.expiresAt.getTime() + GRACE_MS < Date.now()) {
     const done = await finalize(attempt, test, 'auto_submitted');
-    return res.status(409).json({ success: false, message: 'Time is up. Your test was submitted automatically.', finished: true, result: done.result });
+    return res.status(409).json({ success: false, message: 'Time is up. Your test was submitted automatically.', finished: true });
   }
   const { question, selected } = req.body;
   if (!attempt.questions.some((id) => String(id) === question)) throw new AppError('That question is not part of this test', 400);
@@ -131,7 +131,7 @@ export const saveAnswer = asyncHandler(async (req, res) => {
 export const submitTest = asyncHandler(async (req, res) => {
   const { attempt, test } = await ownedAttempt(req);
   const done = await finalize(attempt, test, 'submitted');
-  res.json({ success: true, status: done.status, result: done.result });
+  res.json({ success: true, status: done.status });
 });
 
 // Called by the client when the candidate leaves the tab or window.
@@ -142,7 +142,7 @@ export const tabSwitch = asyncHandler(async (req, res) => {
   if (!updated) return res.json({ success: true, finished: true });
   if (updated.tabSwitches > test.maxTabSwitches) {
     const done = await finalize(updated, test, 'auto_submitted');
-    return res.json({ success: true, finished: true, autoSubmitted: true, result: done.result });
+    return res.json({ success: true, finished: true, autoSubmitted: true });
   }
   res.json({ success: true, finished: false, tabSwitches: updated.tabSwitches, max: test.maxTabSwitches });
 });

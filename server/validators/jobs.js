@@ -18,7 +18,6 @@ export const jobSchema = z.object({
   salaryMin: num().optional(),
   salaryMax: num().optional(),
   openings: num(1, 1000).default(1),
-  applicationFee: num(0, 100000).default(0),
   pipeline: z.array(z.enum(['screening', 'aptitude', 'technical', 'hr'])).max(4).default(['screening', 'aptitude', 'technical', 'hr']).transform((a) => ['screening', 'aptitude', 'technical', 'hr'].filter((s) => a.includes(s))),
   status: z.enum(['draft', 'open', 'closed']).default('open'),
   deadline: z.coerce.date().optional().nullable(),

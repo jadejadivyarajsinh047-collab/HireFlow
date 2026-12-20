@@ -44,10 +44,10 @@ export default function Users() {
                 <tbody>
                   {data.users.map((u) => (
                     <tr key={u._id}>
-                      <td><p className="strong">{u.name}</p><p className="muted small">{u.email}</p></td>
-                      <td style={{ textTransform: 'capitalize' }}>{u.role}</td>
-                      <td><Badge tone={u.isActive ? 'success' : 'danger'}>{u.isActive ? 'Active' : 'Deactivated'}</Badge></td>
-                      <td>{formatDate(u.createdAt)}</td>
+                      <td data-label="User"><p className="strong">{u.name}</p><p className="muted small">{u.email}</p></td>
+                      <td data-label="Role" style={{ textTransform: 'capitalize' }}>{u.role}</td>
+                      <td data-label="Status"><Badge tone={u.isActive ? 'success' : 'danger'}>{u.isActive ? 'Active' : 'Deactivated'}</Badge></td>
+                      <td data-label="Joined">{formatDate(u.createdAt)}</td>
                       <td style={{ textAlign: 'right' }}>{u._id !== me._id && <Button variant="outline" size="sm" onClick={() => toggle(u)}>{u.isActive ? 'Deactivate' : 'Reactivate'}</Button>}</td>
                     </tr>
                   ))}

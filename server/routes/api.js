@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { protect, requireRole, optionalAuth } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 import { resumeUpload } from '../middleware/upload.js';
-import { scheduleSchema, rescheduleSchema, feedbackSchema, verifyPaymentSchema, refundSchema } from '../validators/interviews.js';
+import { scheduleSchema, rescheduleSchema, feedbackSchema } from '../validators/interviews.js';
 import { questionSchema, testSchema, answerSchema, jobSchema, jobQuerySchema, applySchema, stageSchema, noteSchema, ratingSchema, profileSchema } from '../validators/jobs.js';
 import * as resume from '../controllers/resumeController.js';
 import * as profile from '../controllers/profileController.js';
@@ -11,7 +11,6 @@ import * as apps from '../controllers/applicationController.js';
 import * as dash from '../controllers/dashboardController.js';
 import * as tests from '../controllers/testController.js';
 import * as attempts from '../controllers/attemptController.js';
-import * as pay from '../controllers/paymentController.js';
 import * as iv from '../controllers/interviewController.js';
 import * as co from '../controllers/cutoffController.js';
 import * as ex from '../controllers/extrasController.js';
@@ -67,14 +66,6 @@ r.post('/attempts/:id/answer', ...candidate, validate(answerSchema), attempts.sa
 r.post('/attempts/:id/submit', ...candidate, attempts.submitTest);
 r.post('/attempts/:id/tab-switch', ...candidate, attempts.tabSwitch);
 
-// payments
-r.post('/applications/:id/pay/order', ...candidate, pay.createOrder);
-r.post('/payments/verify', ...candidate, validate(verifyPaymentSchema), pay.verifyPayment);
-r.post('/payments/failed', ...candidate, pay.reportFailure);
-r.get('/payments/mine', ...candidate, pay.myPayments);
-r.get('/payments/:id/receipt', protect, pay.receipt);
-r.get('/recruiter/payments', ...recruiter, pay.recruiterEarnings);
-
 // interviews
 r.post('/applications/:id/interviews', ...recruiter, validate(scheduleSchema), iv.scheduleInterview);
 r.get('/recruiter/interviews', ...recruiter, iv.recruiterInterviews);
@@ -88,7 +79,6 @@ r.get('/saved-jobs', ...candidate, ex.listSaved);
 r.put('/saved-jobs/:jobId', ...candidate, ex.saveJob);
 r.delete('/saved-jobs/:jobId', ...candidate, ex.unsaveJob);
 r.get('/interviews/:id/calendar', protect, ex.interviewCalendar);
-r.get('/interviews/:id/call-info', protect, ex.callInfo);
 r.post('/recruiter/jobs/:jobId/cutoff', ...recruiter, co.applyCutoff);
 r.get('/recruiter/jobs/:jobId/export', ...recruiter, ex.exportApplicants);
 r.post('/applications/bulk-stage', ...recruiter, ex.bulkStage);
@@ -102,8 +92,6 @@ const admin = [protect, requireRole('admin')];
 r.get('/admin/analytics', ...admin, an.adminAnalytics);
 r.get('/admin/jobs', ...admin, an.adminJobs);
 r.patch('/admin/jobs/:id/status', ...admin, an.adminSetJobStatus);
-r.get('/admin/payments', ...admin, pay.adminPayments);
-r.post('/admin/payments/:id/refund', ...admin, validate(refundSchema), pay.refundPayment);
 r.get('/admin/activity', ...admin, an.activityLog);
 r.post('/admin/announcements', ...admin, ex.announce);
 r.get('/admin/users/export', ...admin, ex.exportUsers);

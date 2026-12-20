@@ -11,7 +11,7 @@
 .lnav__toggle { display: none; background: none; border: 0; padding: 6px; color: var(--primary); margin-left: auto; }
 
 @media (max-width: 860px) {
-  .lnav__toggle { display: block; }
+  .lnav__toggle { display: block; min-width: 44px; min-height: 44px; }
   .lnav__inner > .lnav__actions { display: none; }
   .lnav__links {
     display: none; position: absolute; top: 64px; left: 0; right: 0; margin: 0;

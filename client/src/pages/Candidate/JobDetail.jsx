@@ -11,7 +11,6 @@ import StageBadge from '../../components/dashboard/StageBadge';
 import Badge from '../../components/dashboard/Badge';
 import Button from '../../components/common/Button';
 import Field from '../../components/common/Field';
-import PayModal from '../../components/payment/PayModal';
 import FormAlert from '../../components/common/FormAlert';
 import { cap, formatDate, formatExperience, formatSalary } from '../../utils/format';
 
@@ -19,7 +18,6 @@ export default function JobDetail() {
   const { id } = useParams();
   const { data, loading, error, reload } = useFetch(`/jobs/${id}`);
   const [applying, setApplying] = useState(false);
-  const [paying, setPaying] = useState(null);
   const job = data?.job;
   const mine = data?.myApplication;
 
@@ -55,15 +53,11 @@ export default function JobDetail() {
               <Card title="Apply">
                 {mine && mine.status !== 'withdrawn' ? (
                   <div className="stack">
-                    {mine.status === 'pending_payment'
-                      ? <><FormAlert type="error">Your application is saved but not submitted yet. Pay the ₹{job.applicationFee} application fee to send it to the recruiter.</FormAlert>
-                        <Button onClick={() => setPaying(mine)}>Pay ₹{job.applicationFee}</Button></>
-                      : <><div className="row row--between"><span>Status</span><StageBadge stage={mine.stage} /></div>
-                        <p className="muted small">Applied on {formatDate(mine.createdAt)}. Track progress under <Link className="link" to="/candidate/applications">My applications</Link>.</p></>}
+                    <div className="row row--between"><span>Status</span><StageBadge stage={mine.stage} /></div>
+                    <p className="muted small">Applied on {formatDate(mine.createdAt)}. Track progress under <Link className="link" to="/candidate/applications">My applications</Link>.</p>
                   </div>
                 ) : job.status === 'open' ? (
                   <div className="stack">
-                    {job.applicationFee > 0 && <p className="muted">This employer charges a one-time application fee of <strong>₹{job.applicationFee}</strong>.</p>}
                     <Button onClick={() => setApplying(true)}>Apply now</Button>
                   </div>
                 ) : <p className="muted">This job is no longer accepting applications.</p>}
@@ -80,8 +74,7 @@ export default function JobDetail() {
           </div>
         )}
       </DataState>
-      {applying && <ApplyModal job={job} onClose={() => setApplying(false)} onDone={(app, needsPayment) => { setApplying(false); if (needsPayment) setPaying(app); reload(); }} />}
-      {paying && <PayModal application={paying} job={job} onClose={() => setPaying(null)} onPaid={() => { setPaying(null); reload(); }} />}
+      {applying && <ApplyModal job={job} onClose={() => setApplying(false)} onDone={() => { setApplying(false); reload(); }} />}
     </>
   );
 }
@@ -98,7 +91,7 @@ function ApplyModal({ job, onClose, onDone }) {
 
   const submit = async () => {
     setBusy(true); setErr('');
-    try { const { data: r } = await api.post(`/jobs/${job._id}/apply`, { resumeId: selected, coverNote: coverNote || undefined }); onDone(r.application, r.requiresPayment); }
+    try { await api.post(`/jobs/${job._id}/apply`, { resumeId: selected, coverNote: coverNote || undefined }); onDone(); }
     catch (e) { setErr(errorMessage(e)); setBusy(false); }
   };
 
