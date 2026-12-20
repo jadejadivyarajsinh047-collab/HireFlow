@@ -4,8 +4,6 @@ import PageLoader from './components/common/PageLoader';
 import ProtectedRoute from './components/common/ProtectedRoute';
 import DashboardLayout from './components/layout/DashboardLayout';
 import ErrorBoundary from './components/common/ErrorBoundary';
-// Not lazy: if this file ever lacks a default export the build fails loudly instead of showing a white screen.
-import VideoCall from './pages/Shared/VideoCall';
 
 const Landing = lazy(() => import('./pages/Landing/Landing'));
 const Login = lazy(() => import('./pages/Auth/Login'));
@@ -32,17 +30,14 @@ const Applicants = lazy(() => import('./pages/Recruiter/Applicants'));
 const AdminDashboard = lazy(() => import('./pages/Admin/AdminDashboard'));
 const Users = lazy(() => import('./pages/Admin/Users'));
 const AdminJobs = lazy(() => import('./pages/Admin/AdminJobs'));
-const AdminPayments = lazy(() => import('./pages/Admin/AdminPayments'));
 const AdminAnalytics = lazy(() => import('./pages/Admin/AdminAnalytics'));
 const Activity = lazy(() => import('./pages/Admin/Activity'));
 const SavedJobs = lazy(() => import('./pages/Candidate/SavedJobs'));
 const Announcements = lazy(() => import('./pages/Admin/Announcements'));
 const HiringProcess = lazy(() => import('./pages/Recruiter/HiringProcess'));
 const Notifications = lazy(() => import('./pages/Shared/Notifications'));
-const CandidatePayments = lazy(() => import('./pages/Candidate/Payments'));
 const CandidateInterviews = lazy(() => import('./pages/Candidate/Interviews'));
 const RecruiterInterviews = lazy(() => import('./pages/Recruiter/Interviews'));
-const Earnings = lazy(() => import('./pages/Recruiter/Earnings'));
 const RecruiterAnalytics = lazy(() => import('./pages/Recruiter/Analytics'));
 
 export default function App() {
@@ -57,10 +52,6 @@ export default function App() {
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/verify-email" element={<VerifyEmail />} />
 
-        <Route element={<ProtectedRoute roles={['candidate', 'recruiter']} />}>
-          <Route path="/call/:interviewId" element={<VideoCall />} />
-        </Route>
-
         <Route element={<ProtectedRoute roles={['candidate']} />}>
           <Route path="/candidate/test/:applicationId" element={<TestRunner />} />
           <Route path="/candidate" element={<DashboardLayout />}>
@@ -71,7 +62,6 @@ export default function App() {
             <Route path="resumes" element={<Resumes />} />
             <Route path="saved" element={<SavedJobs />} />
             <Route path="interviews" element={<CandidateInterviews />} />
-            <Route path="payments" element={<CandidatePayments />} />
             <Route path="notifications" element={<Notifications />} />
             <Route path="profile" element={<Profile />} />
           </Route>
@@ -88,7 +78,6 @@ export default function App() {
             <Route path="jobs/:jobId/process" element={<HiringProcess />} />
             <Route path="questions" element={<QuestionBank />} />
             <Route path="interviews" element={<RecruiterInterviews />} />
-            <Route path="earnings" element={<Earnings />} />
             <Route path="analytics" element={<RecruiterAnalytics />} />
             <Route path="notifications" element={<Notifications />} />
             <Route path="profile" element={<Profile />} />
@@ -100,7 +89,6 @@ export default function App() {
             <Route index element={<AdminDashboard />} />
             <Route path="users" element={<Users />} />
             <Route path="jobs" element={<AdminJobs />} />
-            <Route path="payments" element={<AdminPayments />} />
             <Route path="analytics" element={<AdminAnalytics />} />
             <Route path="activity" element={<Activity />} />
             <Route path="announcements" element={<Announcements />} />

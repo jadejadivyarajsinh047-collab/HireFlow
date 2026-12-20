@@ -101,9 +101,9 @@ export default function HiringProcess() {
                     const s = scoreOf(active, a);
                     return (
                       <tr key={a._id}>
-                        <td><span className="strong">{a.candidate?.name}</span><p className="muted small">{a.candidate?.email}</p></td>
-                        <td>{s === undefined || s === null ? <span className="muted">—</span> : active === 'resume' ? <ScoreBadge score={s} /> : <span className="strong">{s}{UNIT[active]}</span>}</td>
-                        <td>{valid ? status(a) : <span className="muted small">Enter a cutoff to preview</span>}</td>
+                        <td data-label="Candidate"><span className="strong">{a.candidate?.name}</span><p className="muted small">{a.candidate?.email}</p></td>
+                        <td data-label="Score">{s === undefined || s === null ? <span className="muted">—</span> : active === 'resume' ? <ScoreBadge score={s} /> : <span className="strong">{s}{UNIT[active]}</span>}</td>
+                        <td data-label="Result">{valid ? status(a) : <span className="muted small">Enter a cutoff to preview</span>}</td>
                       </tr>
                     );
                   })}</tbody>

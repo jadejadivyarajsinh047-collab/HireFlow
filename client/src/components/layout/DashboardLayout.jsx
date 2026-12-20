@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
-  LayoutDashboard, Briefcase, FileText, UserCircle, Send, PlusCircle, Users, LogOut, Menu, X, ShieldCheck, HelpCircle, CalendarClock, Receipt, Wallet, BarChart3, ScrollText, Bell,
+  LayoutDashboard, Briefcase, FileText, UserCircle, Send, PlusCircle, Users, LogOut, Menu, X, ShieldCheck, HelpCircle, CalendarClock, BarChart3, ScrollText, Bell,
 } from 'lucide-react';
 import Logo from '../common/Logo';
 import NotificationBell from './NotificationBell';
@@ -16,7 +16,6 @@ const NAV = {
     { to: '/candidate/jobs', label: 'Find jobs', icon: Briefcase },
     { to: '/candidate/applications', label: 'My applications', icon: Send },
     { to: '/candidate/interviews', label: 'Interviews', icon: CalendarClock },
-    { to: '/candidate/payments', label: 'Payments', icon: Receipt },
     { to: '/candidate/resumes', label: 'Resumes', icon: FileText },
     { to: '/candidate/notifications', label: 'Notifications', icon: Bell },
     { to: '/candidate/profile', label: 'Profile', icon: UserCircle },
@@ -28,7 +27,6 @@ const NAV = {
     { to: '/recruiter/questions', label: 'Question bank', icon: HelpCircle },
     { to: '/recruiter/interviews', label: 'Interviews', icon: CalendarClock },
     { to: '/recruiter/analytics', label: 'Analytics', icon: BarChart3 },
-    { to: '/recruiter/earnings', label: 'Earnings', icon: Wallet },
     { to: '/recruiter/notifications', label: 'Notifications', icon: Bell },
     { to: '/recruiter/profile', label: 'Company profile', icon: UserCircle },
   ],
@@ -36,7 +34,6 @@ const NAV = {
     { to: '/admin', label: 'Overview', icon: ShieldCheck, end: true },
     { to: '/admin/users', label: 'Users', icon: Users },
     { to: '/admin/jobs', label: 'Jobs', icon: Briefcase },
-    { to: '/admin/payments', label: 'Payments', icon: Wallet },
     { to: '/admin/analytics', label: 'Analytics', icon: BarChart3 },
     { to: '/admin/activity', label: 'Activity log', icon: ScrollText },
     { to: '/admin/notifications', label: 'Notifications', icon: Bell },

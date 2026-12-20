@@ -9,10 +9,11 @@ import EmptyState from '../../components/dashboard/EmptyState';
 import Badge from '../../components/dashboard/Badge';
 import Modal from '../../components/dashboard/Modal';
 import ScheduleModal from '../../components/dashboard/ScheduleModal';
+import JoinMeeting from '../../components/dashboard/JoinMeeting';
 import Button from '../../components/common/Button';
 import Field from '../../components/common/Field';
 import FormAlert from '../../components/common/FormAlert';
-import { canJoinCall, formatDateTime } from '../../utils/format';
+import { formatDateTime, interviewWhere } from '../../utils/format';
 
 const TONE = { scheduled: 'info', completed: 'success', cancelled: 'danger' };
 const REC = { strong_yes: 'Strong yes', yes: 'Yes', no: 'No', strong_no: 'Strong no' };
@@ -46,13 +47,13 @@ export default function RecruiterInterviews() {
               <thead><tr><th>Candidate</th><th>Round</th><th>When</th><th>Status</th><th /></tr></thead>
               <tbody>{shown.map((i) => (
                 <tr key={i._id}>
-                  <td><span className="strong">{i.candidate?.name}</span><p className="muted small">{i.job?.title}</p></td>
-                  <td>{i.round === 'hr' ? 'HR' : 'Technical'} · {i.mode}</td>
-                  <td>{formatDateTime(i.scheduledAt)}<p className="muted small">{i.durationMinutes} min</p></td>
-                  <td><Badge tone={TONE[i.status]}>{i.status}</Badge>{i.feedback?.marks !== undefined && <p className="muted small">Marks {i.feedback.marks}/100{i.feedback.recommendation ? ` · ${REC[i.feedback.recommendation]}` : ''}</p>}</td>
+                  <td data-label="Candidate"><span className="strong">{i.candidate?.name}</span><p className="muted small">{i.job?.title}</p></td>
+                  <td data-label="Round">{i.round === 'hr' ? 'HR' : 'Technical'}<p className="muted small">{interviewWhere(i)}</p></td>
+                  <td data-label="When">{formatDateTime(i.scheduledAt)}<p className="muted small">{i.durationMinutes} min</p></td>
+                  <td data-label="Status"><Badge tone={TONE[i.status]}>{i.status}</Badge>{i.feedback?.marks !== undefined && <p className="muted small">Marks {i.feedback.marks}/100{i.feedback.recommendation ? ` · ${REC[i.feedback.recommendation]}` : ''}</p>}</td>
                   <td style={{ textAlign: 'right' }}>
                     {i.status === 'scheduled' && <>
-                      {canJoinCall(i) && <Button size="sm" to={`/call/${i._id}`}>Start video call</Button>}
+                      {i.mode === 'video' && <JoinMeeting interview={i} />}
                       <Button size="sm" variant="outline" onClick={() => setMove(i)}>Reschedule</Button>
                       <Button size="sm" variant="ghost" onClick={() => cancel(i)}>Cancel</Button>
                       {new Date(i.scheduledAt) <= new Date() && <Button size="sm" onClick={() => setFb(i)}>Add feedback</Button>}</>}

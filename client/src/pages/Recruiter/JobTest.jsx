@@ -96,11 +96,11 @@ export default function JobTest() {
                 <tbody>
                   {data.attempts.map((a) => (
                     <tr key={a._id}>
-                      <td><p className="strong">{a.candidate?.name}</p><p className="muted small">{a.candidate?.email}</p></td>
-                      <td>{a.status === 'in_progress' ? <span className="muted">In progress</span> : `${a.result?.percent}% (${a.result?.score}/${a.result?.maxScore})`}</td>
-                      <td>{a.status === 'in_progress' ? '—' : <Badge tone={a.result?.passed ? 'success' : 'danger'}>{a.result?.passed ? 'Passed' : 'Below cutoff'}</Badge>}{a.status === 'auto_submitted' && <> <Badge tone="warning">Auto-submitted</Badge></>}</td>
-                      <td>{a.tabSwitches}</td>
-                      <td>{a.submittedAt ? formatDate(a.submittedAt) : '—'}</td>
+                      <td data-label="Candidate"><p className="strong">{a.candidate?.name}</p><p className="muted small">{a.candidate?.email}</p></td>
+                      <td data-label="Score">{a.status === 'in_progress' ? <span className="muted">In progress</span> : `${a.result?.percent}% (${a.result?.score}/${a.result?.maxScore})`}</td>
+                      <td data-label="Result">{a.status === 'in_progress' ? '—' : <Badge tone={a.result?.passed ? 'success' : 'danger'}>{a.result?.passed ? 'Passed' : 'Below cutoff'}</Badge>}{a.status === 'auto_submitted' && <> <Badge tone="warning">Auto-submitted</Badge></>}</td>
+                      <td data-label="Tab switches">{a.tabSwitches}</td>
+                      <td data-label="Submitted">{a.submittedAt ? formatDate(a.submittedAt) : '—'}</td>
                     </tr>
                   ))}
                 </tbody>

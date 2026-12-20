@@ -10,7 +10,7 @@ const STAGE_TITLE = { aptitude: 'Your aptitude test is ready', technical: 'You m
 function passMessage(stage, job) {
   if (stage === 'aptitude') return `You cleared the resume screening for ${job.title} at ${job.companyName}. Your aptitude test is ready: open My applications in HireFlow to take it.`;
   if (stage === 'selected') return `You have been selected for ${job.title} at ${job.companyName}. The recruiter will contact you with the next steps.`;
-  return `You cleared the previous round for ${job.title} at ${job.companyName}. The recruiter will schedule your ${stage === 'hr' ? 'HR' : 'technical'} video interview in HireFlow.`;
+  return `You cleared the previous round for ${job.title} at ${job.companyName}. The recruiter will schedule your ${stage === 'hr' ? 'HR' : 'technical'} interview.`;
 }
 const failMessage = (round, job) => `Thank you for applying to ${job.title} at ${job.companyName}. After reviewing the ${ROUND_LABEL[round]}, we will not be moving forward with your application this time. We wish you every success.`;
 

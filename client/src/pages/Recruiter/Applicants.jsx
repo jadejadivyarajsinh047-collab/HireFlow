@@ -57,23 +57,23 @@ export default function Applicants() {
       <FormAlert type={/^(Interview|Moved)/.test(msg) ? 'success' : 'error'}>{msg}</FormAlert>
       <DataState loading={loading} error={error}>
         <Card padded={false}>
-          {apps.length === 0 ? <EmptyState icon={Users} title="No applicants here yet" text="Applicants appear once candidates apply and complete any required payment." /> : (
+          {apps.length === 0 ? <EmptyState icon={Users} title="No applicants here yet" text="Applicants appear here once candidates apply." /> : (
             <div className="table-wrap">
               <table className="data-table">
                 <thead><tr><th><input type="checkbox" aria-label="Select all" checked={allOn} onChange={() => setPicked(allOn ? [] : apps.map((a) => a._id))} /></th><th>Candidate</th><th>Match</th><th>Aptitude</th><th>Experience</th><th>Applied</th><th>Stage</th></tr></thead>
                 <tbody>
                   {apps.map((a) => (
                     <tr key={a._id}>
-                      <td><input type="checkbox" aria-label={`Select ${a.candidate?.name}`} checked={picked.includes(a._id)} onChange={() => toggleOne(a._id)} /></td>
-                      <td>
+                      <td className="td-check"><input type="checkbox" aria-label={`Select ${a.candidate?.name}`} checked={picked.includes(a._id)} onChange={() => toggleOne(a._id)} /></td>
+                      <td data-label="Candidate">
                         <button className="applicant__name" onClick={() => setOpen(a)}>{a.candidate?.name}</button>
                         <p className="muted small">{a.candidate?.headline || a.candidate?.email}</p>
                       </td>
-                      <td><ScoreBadge score={a.match?.score} /></td>
-                      <td>{a.aptitudeScore === undefined || a.aptitudeScore === null ? <span className="muted">—</span> : <span className={a.aptitudePassed ? 'strong' : 'muted'}>{a.aptitudeScore}%</span>}</td>
-                      <td>{a.resume?.parsed?.experienceYears ?? a.candidate?.totalExperienceYears ?? 0} yrs</td>
-                      <td>{formatDate(a.createdAt)}</td>
-                      <td>
+                      <td data-label="Match"><ScoreBadge score={a.match?.score} /></td>
+                      <td data-label="Aptitude">{a.aptitudeScore === undefined || a.aptitudeScore === null ? <span className="muted">—</span> : <span className={a.aptitudePassed ? 'strong' : 'muted'}>{a.aptitudeScore}%</span>}</td>
+                      <td data-label="Experience">{a.resume?.parsed?.experienceYears ?? a.candidate?.totalExperienceYears ?? 0} yrs</td>
+                      <td data-label="Applied">{formatDate(a.createdAt)}</td>
+                      <td data-label="Stage">
                         <select className="applicant__stage" aria-label={`Stage for ${a.candidate?.name}`} value={a.stage} onChange={(e) => changeStage(a, e.target.value)}>
                           {jobStages.map((s) => <option key={s} value={s}>{STAGE_LABEL[s]}</option>)}
                         </select>

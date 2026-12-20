@@ -9,7 +9,7 @@ import Button from '../../components/common/Button';
 import Field from '../../components/common/Field';
 import { formatDateTime } from '../../utils/format';
 
-const GROUPS = ['', 'auth', 'application', 'job', 'payment', 'interview', 'admin'];
+const GROUPS = ['', 'auth', 'application', 'job', 'interview', 'admin'];
 
 export default function Activity() {
   const [page, setPage] = useState(1);
@@ -25,7 +25,7 @@ export default function Activity() {
             {data.items.length === 0 ? <EmptyState icon={ScrollText} title="No activity" /> : (
               <div className="table-wrap"><table className="data-table">
                 <thead><tr><th>When</th><th>Who</th><th>Action</th><th>IP</th></tr></thead>
-                <tbody>{data.items.map((r) => <tr key={r._id}><td>{formatDateTime(r.createdAt)}</td><td>{r.actor?.name || 'System'} <span className="muted small">{r.actorRole}</span></td><td className="strong">{r.action}</td><td className="muted small">{r.ip}</td></tr>)}</tbody>
+                <tbody>{data.items.map((r) => <tr key={r._id}><td data-label="When">{formatDateTime(r.createdAt)}</td><td data-label="Who">{r.actor?.name || 'System'} <span className="muted small">{r.actorRole}</span></td><td data-label="Action" className="strong">{r.action}</td><td data-label="IP" className="muted small">{r.ip}</td></tr>)}</tbody>
               </table></div>
             )}
             <div className="pager">

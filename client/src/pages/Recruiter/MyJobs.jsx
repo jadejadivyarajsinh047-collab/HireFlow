@@ -39,11 +39,11 @@ export default function MyJobs() {
                   <tbody>
                     {data.jobs.map((j) => (
                       <tr key={j._id}>
-                        <td><Link className="strong" to={`/recruiter/jobs/${j._id}/applicants`}>{j.title}</Link><p className="muted small">{j.location}{j.applicationFee > 0 ? ` · ₹${j.applicationFee} fee` : ''}</p></td>
-                        <td><Badge tone={TONE[j.status]}>{j.status}</Badge></td>
-                        <td>{j.applicants}</td>
-                        <td>{j.shortlisted}</td>
-                        <td>{formatDate(j.createdAt)}</td>
+                        <td data-label="Job"><Link className="strong" to={`/recruiter/jobs/${j._id}/applicants`}>{j.title}</Link><p className="muted small">{j.location}</p></td>
+                        <td data-label="Status"><Badge tone={TONE[j.status]}>{j.status}</Badge></td>
+                        <td data-label="Applicants">{j.applicants}</td>
+                        <td data-label="Shortlisted">{j.shortlisted}</td>
+                        <td data-label="Posted">{formatDate(j.createdAt)}</td>
                         <td>
                           <div className="row" style={{ gap: 4, justifyContent: 'flex-end' }}>
                             <Button to={`/recruiter/jobs/${j._id}/process`} size="sm">Hiring process</Button>

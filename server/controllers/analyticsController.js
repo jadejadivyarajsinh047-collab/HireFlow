@@ -1,12 +1,10 @@
 import User from '../models/User.js';
 import Job from '../models/Job.js';
 import Application from '../models/Application.js';
-import Payment from '../models/Payment.js';
 import Interview from '../models/Interview.js';
 import ActivityLog from '../models/ActivityLog.js';
 import Notification from '../models/Notification.js';
 import { AppError, asyncHandler } from '../utils/AppError.js';
-import { STAGES } from '../models/Round.js';
 
 const daysAgo = (n) => new Date(Date.now() - n * 864e5);
 const day = { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } };
@@ -49,20 +47,16 @@ export const recruiterAnalytics = asyncHandler(async (req, res) => {
 });
 
 export const adminAnalytics = asyncHandler(async (_req, res) => {
-  const [signups, apps, revenue, jobStatus, topJobs, payTotals] = await Promise.all([
+  const [signups, apps, jobStatus, topJobs] = await Promise.all([
     User.aggregate([{ $match: { createdAt: { $gte: daysAgo(30) } } }, { $group: { _id: day, n: { $sum: 1 } } }]),
     Application.aggregate([{ $match: { status: 'active', createdAt: { $gte: daysAgo(30) } } }, { $group: { _id: day, n: { $sum: 1 } } }]),
-    Payment.aggregate([{ $match: { status: 'paid', paidAt: { $gte: daysAgo(30) } } }, { $group: { _id: { $dateToString: { format: '%Y-%m-%d', date: '$paidAt' } }, n: { $sum: '$commission' } } }]),
     Job.aggregate([{ $group: { _id: '$status', n: { $sum: 1 } } }]),
     Job.find().sort('-applicationsCount').limit(5).select('title companyName applicationsCount').lean(),
-    Payment.aggregate([{ $group: { _id: '$status', n: { $sum: 1 }, amount: { $sum: '$amount' } } }]),
   ]);
   res.json({
     success: true,
     signups: fillDays(signups, 30), applications: fillDays(apps, 30),
-    revenue: fillDays(revenue, 30).map((r) => ({ date: r.date, rupees: Math.round(r.n) / 100 })),
     jobStatus: Object.fromEntries(jobStatus.map((r) => [r._id, r.n])), topJobs,
-    payments: Object.fromEntries(payTotals.map((r) => [r._id, { count: r.n, amount: r.amount }])),
   });
 });
 
@@ -70,7 +64,7 @@ export const adminAnalytics = asyncHandler(async (_req, res) => {
 export const adminJobs = asyncHandler(async (req, res) => {
   const filter = {};
   if (['draft', 'open', 'closed'].includes(req.query.status)) filter.status = req.query.status;
-  const jobs = await Job.find(filter).sort('-createdAt').limit(200).populate('recruiter', 'name email').select('title companyName status applicationsCount applicationFee createdAt recruiter').lean();
+  const jobs = await Job.find(filter).sort('-createdAt').limit(200).populate('recruiter', 'name email').select('title companyName status applicationsCount createdAt recruiter').lean();
   res.json({ success: true, jobs });
 });
 

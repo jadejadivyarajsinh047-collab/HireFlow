@@ -37,8 +37,8 @@ if (!(await Job.countDocuments({ recruiter: rec._id }))) {
     { ...base, title: 'Data Analyst Intern', location: 'Pune', workMode: 'onsite', employmentType: 'internship', minExperience: 0,
       description: 'Support our hiring analytics with SQL and dashboards. Sample job for development.',
       requiredSkills: ['SQL', 'Excel'], preferredSkills: ['Python', 'Power BI'] },
-    { ...base, title: 'Backend Developer', location: 'Hyderabad', workMode: 'onsite', minExperience: 3, maxExperience: 7, applicationFee: 99,
-      description: 'Design APIs and services in Node.js. Sample paid-application job for testing payments later.',
+    { ...base, title: 'Backend Developer', location: 'Hyderabad', workMode: 'onsite', minExperience: 3, maxExperience: 7,
+      description: 'Design APIs and services in Node.js. Sample job for development.',
       requiredSkills: ['Node.js', 'MongoDB', 'REST'], preferredSkills: ['Redis', 'Docker'] },
   ]);
   console.log('created 4 sample jobs');

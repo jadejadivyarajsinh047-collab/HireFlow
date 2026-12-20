@@ -6,12 +6,6 @@
 .tr__rules { margin: 0; padding-left: 18px; display: grid; gap: 8px; }
 .tr__badge { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; }
 .tr__badge.is-pass { background: var(--secondary-50); color: var(--secondary-700); }
-.tr__badge.is-fail { background: var(--danger-50); color: var(--danger); }
-.tr__stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: 100%; }
-.tr__stats div { background: var(--bg); border-radius: var(--radius); padding: 10px; text-align: center; display: grid; }
-.tr__stats strong { font: 700 18px var(--font-display); color: var(--primary); }
-.tr__stats span { font-size: 12px; color: var(--muted); }
-.tr__card .data-table { width: 100%; }
 .tr__bar { display: flex; justify-content: space-between; align-items: center; background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 12px 18px; margin-bottom: 14px; position: sticky; top: 8px; z-index: 5; }
 .tr__timer { display: inline-flex; align-items: center; gap: 6px; font: 700 18px var(--font-display); color: var(--primary); font-variant-numeric: tabular-nums; }
 .tr__timer.is-low { color: var(--danger); }
@@ -31,4 +25,29 @@
 .tr__dot { height: 34px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--white); font-weight: 600; color: var(--muted); }
 .tr__dot.is-done { background: var(--secondary-50); border-color: var(--secondary); color: var(--secondary-700); }
 .tr__dot.is-current { outline: 2px solid var(--primary); outline-offset: 1px; }
-@media (max-width: 800px) { .tr__layout { grid-template-columns: 1fr; } .tr__stats { grid-template-columns: repeat(2, 1fr); } }
+.tr__navhead { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 0; background: none; border: 0; font: inherit; text-align: left; cursor: default; }
+.tr__navhead svg { display: none; transition: transform var(--transition); }
+.tr__navbody { display: grid; gap: 14px; }
+.tr__pager { display: flex; justify-content: space-between; gap: 10px; margin-top: 18px; }
+
+@media (max-width: 800px) {
+  .tr__top { padding: 12px 16px; }
+  .tr__main { padding: 16px 16px 104px; }
+  .tr__card { padding: 20px; }
+  .tr__layout { grid-template-columns: 1fr; }
+  .tr__q { padding: 16px; }
+  .tr__bar { padding: 10px 14px; }
+  .tr__opt { min-height: 48px; }
+  /* question list collapses into a bar above the question */
+  .tr__nav { order: -1; padding: 10px 16px; gap: 0; }
+  .tr__navhead { min-height: 40px; cursor: pointer; }
+  .tr__navhead svg { display: block; }
+  .tr__nav.is-open .tr__navhead svg { transform: rotate(180deg); }
+  .tr__navbody { display: none; padding: 10px 0 6px; }
+  .tr__nav.is-open .tr__navbody { display: grid; }
+  .tr__grid { grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); }
+  .tr__dot { height: 44px; }
+  /* Previous / Next stay pinned to the bottom of the screen */
+  .tr__pager { position: fixed; inset: auto 0 0 0; z-index: 20; display: grid; grid-template-columns: 1fr 1fr; margin: 0; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--white); border-top: 1px solid var(--border); box-shadow: 0 -4px 16px rgba(20, 43, 59, 0.08); }
+  .tr__pager .btn { width: 100%; min-height: 48px; }
+}

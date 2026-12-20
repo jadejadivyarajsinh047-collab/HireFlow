@@ -1,7 +1,7 @@
 import './HiringWorkflow.css';
 
 const stages = [
-  { name: 'Applied', note: 'Resume and fee (if any) received' },
+  { name: 'Applied', note: 'Resume received and matched' },
   { name: 'Resume Screening', note: 'Match score reviewed' },
   { name: 'Aptitude Test', note: 'Timed, auto-scored' },
   { name: 'Technical', note: 'Interview with feedback' },
