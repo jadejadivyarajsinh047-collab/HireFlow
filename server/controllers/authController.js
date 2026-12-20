@@ -68,7 +68,7 @@ export const refresh = asyncHandler(async (req, res) => {
   if (!user || !user.isActive || idx === -1) {
     // reuse of a rotated token: revoke every session for that user
     if (user) { user.refreshTokens = []; await user.save({ validateBeforeSave: false }); }
-    res.clearCookie('hf_refresh', { path: refreshCookieOptions.path });
+    res.clearCookie('hf_refresh', { path: refreshCookieOptions.path, sameSite: refreshCookieOptions.sameSite, secure: refreshCookieOptions.secure, httpOnly: true });
     throw new AppError('Session invalid', 401);
   }
   user.refreshTokens.splice(idx, 1); // rotate
@@ -85,7 +85,7 @@ export const logout = asyncHandler(async (req, res) => {
       await User.updateOne({ _id: sub }, { $pull: { refreshTokens: { tokenHash: sha256(token) } } });
     } catch { /* already invalid */ }
   }
-  res.clearCookie('hf_refresh', { path: refreshCookieOptions.path });
+  res.clearCookie('hf_refresh', { path: refreshCookieOptions.path, sameSite: refreshCookieOptions.sameSite, secure: refreshCookieOptions.secure, httpOnly: true });
   res.json({ success: true });
 });
 

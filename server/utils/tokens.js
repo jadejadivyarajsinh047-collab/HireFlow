@@ -16,7 +16,8 @@ export const randomToken = () => crypto.randomBytes(32).toString('hex');
 
 export const refreshCookieOptions = {
   httpOnly: true,
-  sameSite: 'lax',
+  // production: client (Vercel) and API (Render) are different sites, so the cookie must be SameSite=None + Secure
+  sameSite: env.nodeEnv === 'production' ? 'none' : 'lax',
   secure: env.nodeEnv === 'production',
   maxAge: 7 * 24 * 60 * 60 * 1000,
   path: '/api/auth',

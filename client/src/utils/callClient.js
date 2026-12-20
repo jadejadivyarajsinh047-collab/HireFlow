@@ -1,4 +1,5 @@
 import { io } from 'socket.io-client';
+import { SERVER_URL } from '../services/api';
 
 // 1-to-1 WebRTC call. Audio and video go directly between the two browsers; the server only passes
 // the connection messages (offer, answer, ICE candidates) and chat.
@@ -7,7 +8,7 @@ export class CallClient {
   constructor({ getToken, interviewId, iceServers, localStream, onRemoteStream, onStatus, onChat, onError }) {
     Object.assign(this, { interviewId, iceServers, localStream, onRemoteStream, onStatus, onChat, onError });
     this.pc = null; this.pendingIce = [];
-    this.socket = io('/', { auth: (cb) => cb({ token: getToken() }), reconnectionDelay: 1000 });
+    this.socket = io(SERVER_URL || '/', { auth: (cb) => cb({ token: getToken() }), reconnectionDelay: 1000 });
     const s = this.socket;
     s.on('connect', () => { this.failures = 0; this.onError(''); this.join(); });
     this.failures = 0;

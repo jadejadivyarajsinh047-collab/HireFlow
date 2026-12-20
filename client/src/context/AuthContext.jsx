@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import axios from 'axios';
-import api, { setAccessToken, setAuthFailureHandler } from '../services/api';
+import api, { API_BASE, setAccessToken, setAuthFailureHandler } from '../services/api';
 
 const AuthContext = createContext(null);
 export const useAuth = () => useContext(AuthContext);
@@ -17,7 +17,7 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     setAuthFailureHandler(clear);
     // restore session from the httpOnly refresh cookie
-    axios.post('/api/auth/refresh', null, { withCredentials: true })
+    axios.post(`${API_BASE}/auth/refresh`, null, { withCredentials: true })
       .then(({ data }) => { setAccessToken(data.accessToken); setUser(data.user); })
       .catch(() => clear())
       .finally(() => setLoading(false));

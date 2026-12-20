@@ -1,5 +1,10 @@
 import axios from 'axios';
 
+// In production the API lives on another domain (Render). Set VITE_API_URL there, e.g. https://hireflow-api.onrender.com
+// In local dev leave it unset: Vite proxies /api and /socket.io to localhost:5000.
+export const SERVER_URL = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+export const API_BASE = `${SERVER_URL}/api`;
+
 let accessToken = null;
 let onAuthFailure = () => {};
 
@@ -7,7 +12,7 @@ export const setAccessToken = (t) => { accessToken = t; };
 export const getAccessToken = () => accessToken;
 export const setAuthFailureHandler = (fn) => { onAuthFailure = fn; };
 
-const api = axios.create({ baseURL: '/api', withCredentials: true });
+const api = axios.create({ baseURL: API_BASE, withCredentials: true });
 
 api.interceptors.request.use((config) => {
   if (accessToken) config.headers.Authorization = `Bearer ${accessToken}`;
@@ -25,7 +30,7 @@ api.interceptors.response.use(
       original._retry = true;
       try {
         // one shared refresh for all concurrent 401s
-        refreshing = refreshing || axios.post('/api/auth/refresh', null, { withCredentials: true }).finally(() => { refreshing = null; });
+        refreshing = refreshing || axios.post(`${API_BASE}/auth/refresh`, null, { withCredentials: true }).finally(() => { refreshing = null; });
         const { data } = await refreshing;
         accessToken = data.accessToken;
         original.headers.Authorization = `Bearer ${accessToken}`;
