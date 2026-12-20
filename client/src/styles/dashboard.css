@@ -55,7 +55,7 @@
 .timeline { margin: 4px 0 4px 8px; padding-left: 18px; border-left: 2px solid var(--secondary); display: grid; gap: 6px; list-style: none; }
 .bulkbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 14px; margin-bottom: 14px; background: var(--primary-50); border-radius: var(--radius); }
 .steps { list-style: none; margin: 8px 0 4px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; }
-.steps__item { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.steps__item { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
 .steps__dot { width: 18px; height: 18px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 10px; font-weight: 700; background: var(--primary-50); color: var(--muted); }
 .steps__item.is-done { color: var(--secondary-700); }
 .steps__item.is-done .steps__dot { background: var(--secondary); color: #fff; }
@@ -67,9 +67,9 @@
 .pipe-opts { display: flex; flex-wrap: wrap; gap: 10px 18px; }
 .pipe-opts label { display: inline-flex; align-items: center; gap: 8px; }
 .pipe-counts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
-.pipe-counts li { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 14px; display: grid; text-align: center; min-width: 84px; }
+.pipe-counts li { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 14px; display: grid; text-align: center; min-width: 96px; flex: 0 0 auto; }
 .pipe-counts strong { font-size: 20px; color: var(--primary); }
-.pipe-counts span { font-size: 12px; color: var(--muted); }
+.pipe-counts span { font-size: 12px; color: var(--muted); white-space: nowrap; }
 .cutoff { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
 .cutoff__summary { display: grid; gap: 4px; font-size: 13px; }
 .cutoff__n { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }

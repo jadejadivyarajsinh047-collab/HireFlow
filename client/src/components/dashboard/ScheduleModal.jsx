@@ -4,15 +4,21 @@ import Modal from './Modal';
 import Button from '../common/Button';
 import Field from '../common/Field';
 import FormAlert from '../common/FormAlert';
-import { toLocalInput } from '../../utils/format';
+import { toLocalInput, pipelineOf } from '../../utils/format';
 
 const isHttpsLink = (u) => { try { return new URL(u).protocol === 'https:'; } catch { return false; } };
 
 // Schedule (no `interview`) or reschedule (with `interview`) a technical/HR interview.
-export default function ScheduleModal({ applicationId, interview, candidateName, onClose, onDone }) {
+// Which interview round to preselect: the one the candidate is currently in (so HR-stage candidates
+// get an HR interview, and their feedback marks land in the HR cutoff, not the technical one).
+const defaultRound = (stage, rounds) => (rounds.includes(stage) ? stage : rounds.includes('technical') ? 'technical' : rounds[0] || 'technical');
+
+export default function ScheduleModal({ applicationId, interview, candidateName, stage, job, onClose, onDone }) {
   const editing = !!interview;
+  const pipe = job ? pipelineOf(job) : ['technical', 'hr'];
+  const rounds = ['technical', 'hr'].filter((r) => pipe.includes(r));
   const [f, setF] = useState({
-    round: interview?.round || 'technical', mode: interview?.mode || 'video',
+    round: interview?.round || defaultRound(stage, rounds), mode: interview?.mode || 'video',
     scheduledAt: interview ? toLocalInput(interview.scheduledAt) : '', durationMinutes: interview?.durationMinutes || 45,
     meetingLink: interview?.meetingLink || '', location: interview?.location || '',
   });
@@ -47,7 +53,7 @@ export default function ScheduleModal({ applicationId, interview, candidateName,
       footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button><Button onClick={submit} loading={busy}>{editing ? 'Save new time' : 'Schedule'}</Button></>}>
       <FormAlert>{err}</FormAlert>
       <div className="form-grid">
-        {!editing && <Field label="Round" as="select" value={f.round} onChange={set('round')}><option value="technical">Technical</option><option value="hr">HR</option></Field>}
+        {!editing && <Field label="Round" as="select" value={f.round} onChange={set('round')}>{rounds.includes('technical') && <option value="technical">Technical</option>}{rounds.includes('hr') && <option value="hr">HR</option>}</Field>}
         {!editing && <Field label="Mode" as="select" value={f.mode} onChange={set('mode')}><option value="video">Online meeting</option><option value="onsite">On-site</option></Field>}
         <Field label="Date and time" type="datetime-local" min={toLocalInput(new Date())} value={f.scheduledAt} onChange={set('scheduledAt')} error={errs.scheduledAt} />
         <Field label="Duration (minutes)" type="number" min={15} max={240} step={15} value={f.durationMinutes} onChange={set('durationMinutes')} error={errs.durationMinutes} />

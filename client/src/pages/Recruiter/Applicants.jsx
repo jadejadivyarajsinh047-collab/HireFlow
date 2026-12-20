@@ -87,7 +87,7 @@ export default function Applicants() {
         </Card>
       </DataState>
       {open && <CandidateModal app={apps.find((a) => a._id === open._id) || open} onClose={() => setOpen(null)} onChange={(c) => patch(open._id, c)} onSchedule={() => { setSched(open); setOpen(null); }} />}
-      {sched && <ScheduleModal applicationId={sched._id} candidateName={sched.candidate?.name} onClose={() => setSched(null)} onDone={() => { setSched(null); setMsg('Interview scheduled. The candidate has been notified.'); reload(); }} />}
+      {sched && <ScheduleModal applicationId={sched._id} candidateName={sched.candidate?.name} stage={sched.stage} job={data?.job} onClose={() => setSched(null)} onDone={() => { setSched(null); setMsg('Interview scheduled. The candidate has been notified.'); reload(); }} />}
     </>
   );
 }
