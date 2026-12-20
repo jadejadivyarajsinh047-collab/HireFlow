@@ -29,3 +29,7 @@
   .dl__user div { display: none; }
   .dl__top, .dl__content { padding-left: 16px; padding-right: 16px; }
 }
+
+.dl__user--link { text-decoration: none; color: inherit; cursor: pointer; border-radius: var(--radius); padding: 4px 6px; transition: background var(--transition); }
+.dl__user--link:hover { background: var(--primary-50); }
+.dl__user--link:focus-visible { outline: 2px solid var(--secondary); outline-offset: 2px; }

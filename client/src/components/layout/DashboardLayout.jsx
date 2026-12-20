@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, Briefcase, FileText, UserCircle, Send, PlusCircle, Users, LogOut, Menu, X, ShieldCheck, HelpCircle, CalendarClock, BarChart3, ScrollText, Bell,
 } from 'lucide-react';
@@ -69,10 +69,18 @@ export default function DashboardLayout() {
           <button className="dl__menu" onClick={() => setOpen((o) => !o)} aria-label={open ? 'Close menu' : 'Open menu'}>{open ? <X size={20} /> : <Menu size={20} />}</button>
           <div className="dl__spacer" />
           <NotificationBell />
-          <div className="dl__user">
-            <span className="dl__avatar" aria-hidden>{initials(user.name)}</span>
-            <div><p className="dl__name">{user.name}</p><p className="dl__role">{user.role}</p></div>
-          </div>
+          {/* candidates and recruiters open their profile page from here; admins have no profile page */}
+          {user.role === 'admin' ? (
+            <div className="dl__user">
+              <span className="dl__avatar" aria-hidden>{initials(user.name)}</span>
+              <div><p className="dl__name">{user.name}</p><p className="dl__role">{user.role}</p></div>
+            </div>
+          ) : (
+            <Link to={`/${user.role}/profile`} className="dl__user dl__user--link" aria-label="Open my profile">
+              <span className="dl__avatar" aria-hidden>{initials(user.name)}</span>
+              <div><p className="dl__name">{user.name}</p><p className="dl__role">{user.role}</p></div>
+            </Link>
+          )}
         </header>
         <main className="dl__content">
           {!user.isEmailVerified && user.role !== 'admin' && (
