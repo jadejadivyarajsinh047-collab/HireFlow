@@ -32,6 +32,10 @@ const AdminJobs = lazy(() => import('./pages/Admin/AdminJobs'));
 const AdminPayments = lazy(() => import('./pages/Admin/AdminPayments'));
 const AdminAnalytics = lazy(() => import('./pages/Admin/AdminAnalytics'));
 const Activity = lazy(() => import('./pages/Admin/Activity'));
+const SavedJobs = lazy(() => import('./pages/Candidate/SavedJobs'));
+const Announcements = lazy(() => import('./pages/Admin/Announcements'));
+const HiringProcess = lazy(() => import('./pages/Recruiter/HiringProcess'));
+const VideoCall = lazy(() => import('./pages/Shared/VideoCall'));
 const Notifications = lazy(() => import('./pages/Shared/Notifications'));
 const CandidatePayments = lazy(() => import('./pages/Candidate/Payments'));
 const CandidateInterviews = lazy(() => import('./pages/Candidate/Interviews'));
@@ -50,6 +54,10 @@ export default function App() {
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/verify-email" element={<VerifyEmail />} />
 
+        <Route element={<ProtectedRoute roles={['candidate', 'recruiter']} />}>
+          <Route path="/call/:interviewId" element={<VideoCall />} />
+        </Route>
+
         <Route element={<ProtectedRoute roles={['candidate']} />}>
           <Route path="/candidate/test/:applicationId" element={<TestRunner />} />
           <Route path="/candidate" element={<DashboardLayout />}>
@@ -58,6 +66,7 @@ export default function App() {
             <Route path="jobs/:id" element={<JobDetail />} />
             <Route path="applications" element={<Applications />} />
             <Route path="resumes" element={<Resumes />} />
+            <Route path="saved" element={<SavedJobs />} />
             <Route path="interviews" element={<CandidateInterviews />} />
             <Route path="payments" element={<CandidatePayments />} />
             <Route path="notifications" element={<Notifications />} />
@@ -73,6 +82,7 @@ export default function App() {
             <Route path="jobs/:id/edit" element={<JobForm />} />
             <Route path="jobs/:jobId/applicants" element={<Applicants />} />
             <Route path="jobs/:jobId/test" element={<JobTest />} />
+            <Route path="jobs/:jobId/process" element={<HiringProcess />} />
             <Route path="questions" element={<QuestionBank />} />
             <Route path="interviews" element={<RecruiterInterviews />} />
             <Route path="earnings" element={<Earnings />} />
@@ -90,6 +100,7 @@ export default function App() {
             <Route path="payments" element={<AdminPayments />} />
             <Route path="analytics" element={<AdminAnalytics />} />
             <Route path="activity" element={<Activity />} />
+            <Route path="announcements" element={<Announcements />} />
             <Route path="notifications" element={<Notifications />} />
           </Route>
         </Route>

@@ -8,6 +8,7 @@ import DataState from '../../components/dashboard/DataState';
 import Field from '../../components/common/Field';
 import Button from '../../components/common/Button';
 import FormAlert from '../../components/common/FormAlert';
+import { OPTIONAL_STAGES, STAGE_LABEL } from '../../utils/format';
 
 const split = (s) => s.split(',').map((x) => x.trim()).filter(Boolean);
 const lines = (s) => s.split('\n').map((x) => x.trim()).filter(Boolean);
@@ -24,8 +25,9 @@ export default function JobForm() {
   const [f, setF] = useState({
     title: '', companyName: user.company?.name || '', description: '', responsibilities: '', requiredSkills: '', preferredSkills: '',
     location: '', workMode: 'onsite', employmentType: 'full-time', minExperience: 0, maxExperience: 0,
-    salaryMin: '', salaryMax: '', openings: 1, applicationFee: 0, deadline: '', status: 'open',
+    salaryMin: '', salaryMax: '', openings: 1, applicationFee: 0, deadline: '', status: 'open', pipeline: [...OPTIONAL_STAGES],
   });
+  const togglePipe = (s) => setF((x) => ({ ...x, pipeline: x.pipeline.includes(s) ? x.pipeline.filter((k) => k !== s) : [...x.pipeline, s] }));
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }));
 
   useEffect(() => {
@@ -36,7 +38,7 @@ export default function JobForm() {
         title: j.title, companyName: j.companyName, description: j.description, responsibilities: (j.responsibilities || []).join('\n'),
         requiredSkills: j.requiredSkills.join(', '), preferredSkills: j.preferredSkills.join(', '), location: j.location, workMode: j.workMode,
         employmentType: j.employmentType, minExperience: j.minExperience, maxExperience: j.maxExperience, salaryMin: j.salaryMin ?? '', salaryMax: j.salaryMax ?? '',
-        openings: j.openings, applicationFee: j.applicationFee, deadline: j.deadline ? j.deadline.slice(0, 10) : '', status: j.status,
+        openings: j.openings, applicationFee: j.applicationFee, deadline: j.deadline ? j.deadline.slice(0, 10) : '', status: j.status, pipeline: Array.isArray(j.pipeline) ? j.pipeline : [...OPTIONAL_STAGES],
       });
     }).catch((e) => setServerError(errorMessage(e))).finally(() => setLoading(false));
   }, [id, editing]);
@@ -81,6 +83,12 @@ export default function JobForm() {
             <Field className="span-2" label="Preferred skills" hint="Comma separated. Worth 15%." value={f.preferredSkills} onChange={set('preferredSkills')} />
             <Field label="Min experience (years)" type="number" min="0" step="0.5" value={f.minExperience} onChange={set('minExperience')} error={errors.minExperience} />
             <Field label="Max experience (years)" type="number" min="0" step="0.5" value={f.maxExperience} onChange={set('maxExperience')} error={errors.maxExperience} />
+          </div>
+        </Card>
+        <Card title="Hiring process">
+          <p className="muted small" style={{ marginBottom: 10 }}>Every candidate starts at Applied and ends as Selected or Not selected. Choose the rounds in between (the order is fixed). The aptitude test is set up from the job's Test page.</p>
+          <div className="pipe-opts">
+            {OPTIONAL_STAGES.map((s) => <label key={s}><input type="checkbox" checked={f.pipeline.includes(s)} onChange={() => togglePipe(s)} />{STAGE_LABEL[s]}{s === 'technical' || s === 'hr' ? ' (video interview)' : ''}</label>)}
           </div>
         </Card>
         <Card title="Compensation and settings">

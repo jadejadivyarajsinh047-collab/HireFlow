@@ -13,7 +13,8 @@ import ScheduleModal from '../../components/dashboard/ScheduleModal';
 import Button from '../../components/common/Button';
 import Field from '../../components/common/Field';
 import FormAlert from '../../components/common/FormAlert';
-import { STAGES, STAGE_LABEL, formatDate } from '../../utils/format';
+import { downloadFile } from '../../utils/download';
+import { STAGES, STAGE_LABEL, formatDate, stagesFor } from '../../utils/format';
 import { matchLabel } from '../../utils/match';
 import './Applicants.css';
 
@@ -25,6 +26,8 @@ export default function Applicants() {
   const { data, loading, error, reload, setData } = useFetch(`/recruiter/jobs/${jobId}/applicants`, stage ? { stage } : undefined);
   const [open, setOpen] = useState(null);
   const [sched, setSched] = useState(null);
+  const [picked, setPicked] = useState([]);
+  const [bulk, setBulk] = useState('selected');
   const [msg, setMsg] = useState('');
 
   const patch = (id, changes) => setData((d) => ({ ...d, applications: d.applications.map((a) => (a._id === id ? { ...a, ...changes } : a)) }));
@@ -35,23 +38,33 @@ export default function Applicants() {
   };
 
   const apps = data?.applications || [];
+  const jobStages = stagesFor(data?.job);
+  const toggleOne = (id) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
+  const allOn = apps.length > 0 && picked.length === apps.length;
+  const applyBulk = async () => {
+    if (!window.confirm(`Move ${picked.length} applicant(s) to "${STAGE_LABEL[bulk]}"? They will be notified.`)) return;
+    setMsg('');
+    try { const { data: r } = await api.post('/applications/bulk-stage', { ids: picked, stage: bulk }); setPicked([]); setMsg(`Moved ${r.changed} applicant(s) to ${STAGE_LABEL[bulk]}.`); reload(); } catch (e) { setMsg(errorMessage(e)); }
+  };
   return (
     <>
       <Link to="/recruiter/jobs" className="link row" style={{ marginBottom: 16, display: 'inline-flex' }}><ArrowLeft size={15} /> My jobs</Link>
       <PageHeader title={data?.job ? `Applicants: ${data.job.title}` : 'Applicants'} subtitle="Ranked by resume match score, highest first."
-        actions={<Field as="select" aria-label="Filter by stage" value={stage} onChange={(e) => setStage(e.target.value)}>
+        actions={<><Button variant="outline" size="sm" icon={Download} onClick={() => downloadFile(`/recruiter/jobs/${jobId}/export`, 'applicants.csv').catch((e) => setMsg(errorMessage(e)))}>Export CSV</Button><Field as="select" aria-label="Filter by stage" value={stage} onChange={(e) => setStage(e.target.value)}>
           <option value="">All stages</option>{STAGES.map((s) => <option key={s} value={s}>{STAGE_LABEL[s]}</option>)}
-        </Field>} />
-      <FormAlert type={msg.startsWith('Interview') ? 'success' : 'error'}>{msg}</FormAlert>
+        </Field></>} />
+      {picked.length > 0 && <div className="bulkbar"><strong>{picked.length} selected</strong><Field as="select" aria-label="Move to stage" value={bulk} onChange={(e) => setBulk(e.target.value)}>{jobStages.map((s) => <option key={s} value={s}>{STAGE_LABEL[s]}</option>)}</Field><Button size="sm" onClick={applyBulk}>Move selected</Button><Button size="sm" variant="ghost" onClick={() => setPicked([])}>Clear</Button></div>}
+      <FormAlert type={/^(Interview|Moved)/.test(msg) ? 'success' : 'error'}>{msg}</FormAlert>
       <DataState loading={loading} error={error}>
         <Card padded={false}>
           {apps.length === 0 ? <EmptyState icon={Users} title="No applicants here yet" text="Applicants appear once candidates apply and complete any required payment." /> : (
             <div className="table-wrap">
               <table className="data-table">
-                <thead><tr><th>Candidate</th><th>Match</th><th>Aptitude</th><th>Experience</th><th>Applied</th><th>Stage</th></tr></thead>
+                <thead><tr><th><input type="checkbox" aria-label="Select all" checked={allOn} onChange={() => setPicked(allOn ? [] : apps.map((a) => a._id))} /></th><th>Candidate</th><th>Match</th><th>Aptitude</th><th>Experience</th><th>Applied</th><th>Stage</th></tr></thead>
                 <tbody>
                   {apps.map((a) => (
                     <tr key={a._id}>
+                      <td><input type="checkbox" aria-label={`Select ${a.candidate?.name}`} checked={picked.includes(a._id)} onChange={() => toggleOne(a._id)} /></td>
                       <td>
                         <button className="applicant__name" onClick={() => setOpen(a)}>{a.candidate?.name}</button>
                         <p className="muted small">{a.candidate?.headline || a.candidate?.email}</p>
@@ -62,7 +75,7 @@ export default function Applicants() {
                       <td>{formatDate(a.createdAt)}</td>
                       <td>
                         <select className="applicant__stage" aria-label={`Stage for ${a.candidate?.name}`} value={a.stage} onChange={(e) => changeStage(a, e.target.value)}>
-                          {STAGES.map((s) => <option key={s} value={s}>{STAGE_LABEL[s]}</option>)}
+                          {jobStages.map((s) => <option key={s} value={s}>{STAGE_LABEL[s]}</option>)}
                         </select>
                       </td>
                     </tr>

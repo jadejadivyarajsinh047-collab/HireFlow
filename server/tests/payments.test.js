@@ -56,3 +56,20 @@ test('fillDays returns n continuous days with zeros', () => {
   assert.equal(out[6].n, 3);
   assert.equal(out[0].n, 0);
 });
+
+import { toCsv } from '../services/csv.js';
+import { buildIcs } from '../services/ics.js';
+
+test('csv quotes commas/quotes and neutralises formula injection', () => {
+  const out = toCsv(['a', 'b'], [['x,y', 'say "hi"'], ['=cmd()', '+1'], [null, 5]]);
+  assert.equal(out, 'a,b\r\n"x,y","say ""hi"""\r\n\'=cmd(),\'+1\r\n,5');
+});
+
+test('ics invite has correct start/end and escapes text', () => {
+  const ics = buildIcs({ id: 'abc', title: 'Tech; round, 1', description: 'line1\nline2', start: '2030-01-01T10:00:00Z', minutes: 45, location: 'Room 1' });
+  assert.match(ics, /DTSTART:20300101T100000Z/);
+  assert.match(ics, /DTEND:20300101T104500Z/);
+  assert.match(ics, /SUMMARY:Tech\\; round\\, 1/);
+  assert.match(ics, /DESCRIPTION:line1\\nline2/);
+  assert.ok(ics.startsWith('BEGIN:VCALENDAR') && ics.endsWith('END:VCALENDAR'));
+});

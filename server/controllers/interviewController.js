@@ -4,6 +4,7 @@ import User from '../models/User.js';
 import { STAGES } from '../models/Round.js';
 import { AppError, asyncHandler } from '../utils/AppError.js';
 import { logActivity, notify } from '../services/activity.js';
+import { stageAllowed } from '../services/pipeline.js';
 
 const end = (start, mins) => new Date(new Date(start).getTime() + mins * 60000);
 
@@ -43,6 +44,7 @@ export const scheduleInterview = asyncHandler(async (req, res) => {
   const app = await ownedApplication(req, req.params.id);
   if (['selected', 'rejected'].includes(app.stage)) throw new AppError('A decision was already made for this candidate', 409);
   const { round, scheduledAt, durationMinutes, mode, meetingLink, location } = req.body;
+  if (!stageAllowed(app.job, round)) throw new AppError(`This job's hiring process does not include a ${round === 'hr' ? 'HR' : 'technical'} round`, 400);
   await assertNoConflict({ interviewer: req.user._id, candidate: app.candidate, scheduledAt, durationMinutes });
 
   const iv = await Interview.create({ application: app._id, job: app.job._id, candidate: app.candidate, interviewer: req.user._id, round, scheduledAt, durationMinutes, mode, meetingLink, location });
@@ -97,6 +99,8 @@ export const submitFeedback = asyncHandler(async (req, res) => {
   iv.feedback = { ...req.body, submittedAt: new Date() };
   iv.status = 'completed';
   await iv.save();
+  // the marks feed the technical / HR cutoff
+  await Application.updateOne({ _id: iv.application }, { $set: { [iv.round === 'hr' ? 'hrMarks' : 'technicalMarks']: req.body.marks } });
   logActivity(req, 'interview.feedback', 'Interview', iv._id);
   res.json({ success: true, interview: iv });
 });

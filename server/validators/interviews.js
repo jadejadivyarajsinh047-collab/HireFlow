@@ -7,8 +7,7 @@ export const scheduleSchema = z.object({
   mode: z.enum(['video', 'phone', 'onsite']).default('video'),
   meetingLink: z.string().trim().url('Enter a valid link').max(300).optional().or(z.literal('').transform(() => undefined)),
   location: z.string().trim().max(200).optional(),
-}).refine((v) => v.mode !== 'video' || !!v.meetingLink, { path: ['meetingLink'], message: 'Add a meeting link for video interviews' })
-  .refine((v) => v.mode !== 'onsite' || !!v.location, { path: ['location'], message: 'Add the location for on-site interviews' });
+}).refine((v) => v.mode !== 'onsite' || !!v.location, { path: ['location'], message: 'Add the location for on-site interviews' });
 
 export const rescheduleSchema = z.object({
   scheduledAt: z.coerce.date().refine((d) => d.getTime() > Date.now(), 'Pick a time in the future'),
@@ -18,8 +17,9 @@ export const rescheduleSchema = z.object({
 });
 
 export const feedbackSchema = z.object({
-  rating: z.coerce.number().int().min(1).max(5),
-  recommendation: z.enum(['strong_yes', 'yes', 'no', 'strong_no']),
+  marks: z.coerce.number().min(0, 'Marks must be 0 to 100').max(100, 'Marks must be 0 to 100'),
+  rating: z.coerce.number().int().min(1).max(5).optional(),
+  recommendation: z.enum(['strong_yes', 'yes', 'no', 'strong_no']).optional(),
   comments: z.string().trim().max(3000).optional(),
 });
 

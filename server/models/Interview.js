@@ -13,6 +13,7 @@ const interviewSchema = new mongoose.Schema({
   location: String,
   status: { type: String, enum: ['scheduled', 'completed', 'cancelled'], default: 'scheduled' },
   feedback: {
+    marks: { type: Number, min: 0, max: 100 },
     rating: { type: Number, min: 1, max: 5 },
     recommendation: { type: String, enum: ['strong_yes', 'yes', 'no', 'strong_no'] },
     comments: { type: String, maxlength: 3000 },

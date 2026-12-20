@@ -4,6 +4,7 @@ let accessToken = null;
 let onAuthFailure = () => {};
 
 export const setAccessToken = (t) => { accessToken = t; };
+export const getAccessToken = () => accessToken;
 export const setAuthFailureHandler = (fn) => { onAuthFailure = fn; };
 
 const api = axios.create({ baseURL: '/api', withCredentials: true });

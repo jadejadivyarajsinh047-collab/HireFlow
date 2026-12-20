@@ -15,7 +15,7 @@ const applicationSchema = new mongoose.Schema({
   // pending_payment applications are hidden from recruiters until paid
   status: { type: String, enum: ['pending_payment', 'active', 'withdrawn'], default: 'active', index: true },
   stage: { type: String, enum: STAGES, default: 'applied', index: true },
-  stageHistory: [{ stage: String, at: { type: Date, default: Date.now }, by: { type: mongoose.Schema.Types.ObjectId, ref: 'User' } }],
+  stageHistory: [{ stage: String, at: { type: Date, default: Date.now }, by: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }, note: String }],
 
   match: {
     score: Number,
@@ -26,6 +26,8 @@ const applicationSchema = new mongoose.Schema({
     weaknesses: [String],
     computedAt: Date,
   },
+  technicalMarks: { type: Number, min: 0, max: 100 }, // from interview feedback, out of 100
+  hrMarks: { type: Number, min: 0, max: 100 },
   aptitudeScore: Number,
   aptitudePassed: Boolean,
   rating: { type: Number, min: 1, max: 5 },

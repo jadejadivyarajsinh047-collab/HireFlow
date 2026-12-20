@@ -6,6 +6,8 @@ import Test from '../models/Test.js';
 import { AppError, asyncHandler } from '../utils/AppError.js';
 import { scoreMatch, profileCompleteness } from '../services/resume/matcher.js';
 import { logActivity, notify } from '../services/activity.js';
+import { stageAllowed } from '../services/pipeline.js';
+import Interview from '../models/Interview.js';
 
 const STAGE_LABEL = { applied: 'Applied', screening: 'Screening', aptitude: 'Aptitude test', technical: 'Technical round', hr: 'HR round', selected: 'Selected', rejected: 'Not selected' };
 
@@ -57,10 +59,14 @@ export async function finalizeApplication(app, job, candidate) {
 
 export const myApplications = asyncHandler(async (req, res) => {
   const applications = await Application.find({ candidate: req.user._id, status: { $ne: 'withdrawn' } })
-    .sort('-createdAt').populate('job', 'title companyName location workMode status applicationFee').lean();
+    .select('-notes -rating -technicalMarks -hrMarks')
+    .sort('-createdAt').populate('job', 'title companyName location workMode status applicationFee pipeline').lean();
+  const upcoming = await Interview.find({ candidate: req.user._id, status: 'scheduled' }).sort('scheduledAt').select('application round mode scheduledAt durationMinutes meetingLink location').lean();
+  const nextByApp = new Map();
+  upcoming.forEach((i) => { if (!nextByApp.has(String(i.application))) nextByApp.set(String(i.application), i); });
   const tests = await Test.find({ job: { $in: applications.map((a) => a.job?._id) }, isActive: true }).select('job').lean();
   const withTest = new Set(tests.map((t) => String(t.job)));
-  res.json({ success: true, applications: applications.map((a) => ({ ...a, hasTest: withTest.has(String(a.job?._id)) })) });
+  res.json({ success: true, applications: applications.map((a) => ({ ...a, hasTest: withTest.has(String(a.job?._id)), nextInterview: nextByApp.get(String(a._id)) || null })) });
 });
 
 export const withdraw = asyncHandler(async (req, res) => {
@@ -102,12 +108,13 @@ export const updateStage = asyncHandler(async (req, res) => {
   const app = await ownedApplication(req);
   const { stage } = req.body;
   if (stage === app.stage) return res.json({ success: true, application: app });
+  if (!stageAllowed(app.job, stage)) throw new AppError(`This job's hiring process does not include the ${STAGE_LABEL[stage]} round`, 400);
   app.stage = stage;
   app.stageHistory.push({ stage, by: req.user._id });
   if (['selected', 'rejected'].includes(stage)) app.decidedAt = new Date(); else app.decidedAt = undefined;
   await app.save();
   const candidate = await User.findById(app.candidate).select('email name');
-  await notify(candidate, { type: 'stage', title: `Application update: ${STAGE_LABEL[stage]}`, message: `${app.job.title} at ${app.job.companyName}`, link: '/candidate/applications' }, { email: ['selected', 'rejected'].includes(stage) });
+  await notify(candidate, { type: 'stage', title: `Application update: ${STAGE_LABEL[stage]}`, message: stage === 'aptitude' ? `Your aptitude test for ${app.job.title} is ready. Open My applications to take it.` : ['technical', 'hr'].includes(stage) ? `${app.job.title}: the recruiter will schedule your ${STAGE_LABEL[stage]} video interview.` : `${app.job.title} at ${app.job.companyName}`, link: '/candidate/applications' }, { email: ['selected', 'rejected', 'aptitude'].includes(stage) });
   logActivity(req, 'application.stage', 'Application', app._id, { stage });
   res.json({ success: true, application: app });
 });

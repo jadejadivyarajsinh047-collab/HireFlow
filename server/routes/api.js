@@ -13,6 +13,8 @@ import * as tests from '../controllers/testController.js';
 import * as attempts from '../controllers/attemptController.js';
 import * as pay from '../controllers/paymentController.js';
 import * as iv from '../controllers/interviewController.js';
+import * as co from '../controllers/cutoffController.js';
+import * as ex from '../controllers/extrasController.js';
 import * as an from '../controllers/analyticsController.js';
 
 const r = Router();
@@ -81,6 +83,17 @@ r.patch('/interviews/:id', ...recruiter, validate(rescheduleSchema), iv.reschedu
 r.patch('/interviews/:id/cancel', ...recruiter, iv.cancelInterview);
 r.post('/interviews/:id/feedback', ...recruiter, validate(feedbackSchema), iv.submitFeedback);
 
+// next-level extras
+r.get('/saved-jobs', ...candidate, ex.listSaved);
+r.put('/saved-jobs/:jobId', ...candidate, ex.saveJob);
+r.delete('/saved-jobs/:jobId', ...candidate, ex.unsaveJob);
+r.get('/interviews/:id/calendar', protect, ex.interviewCalendar);
+r.get('/interviews/:id/call-info', protect, ex.callInfo);
+r.post('/recruiter/jobs/:jobId/cutoff', ...recruiter, co.applyCutoff);
+r.get('/recruiter/jobs/:jobId/export', ...recruiter, ex.exportApplicants);
+r.post('/applications/bulk-stage', ...recruiter, ex.bulkStage);
+r.post('/recruiter/jobs/:id/clone', ...recruiter, ex.cloneJob);
+
 // analytics
 r.get('/recruiter/analytics', ...recruiter, an.recruiterAnalytics);
 
@@ -92,6 +105,8 @@ r.patch('/admin/jobs/:id/status', ...admin, an.adminSetJobStatus);
 r.get('/admin/payments', ...admin, pay.adminPayments);
 r.post('/admin/payments/:id/refund', ...admin, validate(refundSchema), pay.refundPayment);
 r.get('/admin/activity', ...admin, an.activityLog);
+r.post('/admin/announcements', ...admin, ex.announce);
+r.get('/admin/users/export', ...admin, ex.exportUsers);
 r.get('/admin/dashboard', protect, requireRole('admin'), dash.adminDashboard);
 r.get('/admin/users', protect, requireRole('admin'), dash.listUsers);
 r.patch('/admin/users/:id/active', protect, requireRole('admin'), dash.setUserActive);

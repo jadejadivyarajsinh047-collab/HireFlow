@@ -43,6 +43,7 @@ const userSchema = new mongoose.Schema({
   experience: [experienceSchema],
   totalExperienceYears: { type: Number, default: 0, min: 0 },
   primaryResume: { type: mongoose.Schema.Types.ObjectId, ref: 'Resume' },
+  savedJobs: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Job' }],
 
   // recruiter
   company: { name: String, website: String, size: String, about: String },

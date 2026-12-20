@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CalendarClock, Star } from 'lucide-react';
+import { CalendarClock } from 'lucide-react';
 import useFetch from '../../hooks/useFetch';
 import api, { errorMessage, fieldErrors } from '../../services/api';
 import PageHeader from '../../components/dashboard/PageHeader';
@@ -12,7 +12,7 @@ import ScheduleModal from '../../components/dashboard/ScheduleModal';
 import Button from '../../components/common/Button';
 import Field from '../../components/common/Field';
 import FormAlert from '../../components/common/FormAlert';
-import { formatDateTime } from '../../utils/format';
+import { canJoinCall, formatDateTime } from '../../utils/format';
 
 const TONE = { scheduled: 'info', completed: 'success', cancelled: 'danger' };
 const REC = { strong_yes: 'Strong yes', yes: 'Yes', no: 'No', strong_no: 'Strong no' };
@@ -49,9 +49,10 @@ export default function RecruiterInterviews() {
                   <td><span className="strong">{i.candidate?.name}</span><p className="muted small">{i.job?.title}</p></td>
                   <td>{i.round === 'hr' ? 'HR' : 'Technical'} · {i.mode}</td>
                   <td>{formatDateTime(i.scheduledAt)}<p className="muted small">{i.durationMinutes} min</p></td>
-                  <td><Badge tone={TONE[i.status]}>{i.status}</Badge>{i.feedback?.recommendation && <p className="muted small">{REC[i.feedback.recommendation]} · {i.feedback.rating}/5</p>}</td>
+                  <td><Badge tone={TONE[i.status]}>{i.status}</Badge>{i.feedback?.marks !== undefined && <p className="muted small">Marks {i.feedback.marks}/100{i.feedback.recommendation ? ` · ${REC[i.feedback.recommendation]}` : ''}</p>}</td>
                   <td style={{ textAlign: 'right' }}>
                     {i.status === 'scheduled' && <>
+                      {canJoinCall(i) && <Button size="sm" to={`/call/${i._id}`}>Start video call</Button>}
                       <Button size="sm" variant="outline" onClick={() => setMove(i)}>Reschedule</Button>
                       <Button size="sm" variant="ghost" onClick={() => cancel(i)}>Cancel</Button>
                       {new Date(i.scheduledAt) <= new Date() && <Button size="sm" onClick={() => setFb(i)}>Add feedback</Button>}</>}
@@ -70,20 +71,20 @@ export default function RecruiterInterviews() {
 
 function FeedbackModal({ interview, onClose, onDone }) {
   const done = interview.status === 'completed';
-  const [f, setF] = useState({ rating: interview.feedback?.rating || 0, recommendation: interview.feedback?.recommendation || 'yes', comments: interview.feedback?.comments || '' });
+  const [f, setF] = useState({ marks: interview.feedback?.marks ?? '', recommendation: interview.feedback?.recommendation || '', comments: interview.feedback?.comments || '' });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const submit = async () => {
-    if (!f.rating) return setErr('Give a rating from 1 to 5');
+    if (f.marks === '' || Number(f.marks) < 0 || Number(f.marks) > 100) return setErr('Enter marks from 0 to 100');
     setBusy(true); setErr('');
-    try { await api.post(`/interviews/${interview._id}/feedback`, f); onDone(); } catch (e) { setErr(errorMessage(e) + (Object.values(fieldErrors(e))[0] ? `: ${Object.values(fieldErrors(e))[0]}` : '')); setBusy(false); }
+    try { await api.post(`/interviews/${interview._id}/feedback`, { marks: Number(f.marks), recommendation: f.recommendation || undefined, comments: f.comments || undefined }); onDone(); } catch (e) { setErr(errorMessage(e) + (Object.values(fieldErrors(e))[0] ? `: ${Object.values(fieldErrors(e))[0]}` : '')); setBusy(false); }
   };
   return (
     <Modal title={`Feedback: ${interview.candidate?.name}`} onClose={onClose} footer={<><Button variant="ghost" onClick={onClose}>Close</Button><Button onClick={submit} loading={busy}>{done ? 'Update feedback' : 'Save feedback'}</Button></>}>
       <FormAlert>{err}</FormAlert>
-      <div className="row" style={{ gap: 2 }}>{[1, 2, 3, 4, 5].map((n) => <button key={n} className="star" aria-label={`${n} stars`} onClick={() => setF({ ...f, rating: n })}><Star size={22} fill={n <= f.rating ? 'currentColor' : 'none'} /></button>)}</div>
-      <Field label="Recommendation" as="select" value={f.recommendation} onChange={(e) => setF({ ...f, recommendation: e.target.value })}>
-        {Object.entries(REC).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Field>
+      <Field label="Marks (out of 100)" type="number" min="0" max="100" step="1" value={f.marks} onChange={(e) => setF({ ...f, marks: e.target.value })} hint={`These marks are used for the ${interview.round === 'hr' ? 'HR' : 'technical'} cutoff.`} />
+      <Field label="Recommendation (optional)" as="select" value={f.recommendation} onChange={(e) => setF({ ...f, recommendation: e.target.value })}>
+        <option value="">No recommendation</option>{Object.entries(REC).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Field>
       <Field label="Comments (private)" as="textarea" rows={4} maxLength={3000} value={f.comments} onChange={(e) => setF({ ...f, comments: e.target.value })} />
     </Modal>
   );

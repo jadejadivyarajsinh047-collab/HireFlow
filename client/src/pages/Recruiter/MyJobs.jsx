@@ -20,6 +20,7 @@ export default function MyJobs() {
 
   const act = async (fn) => { setMsg(''); try { await fn(); reload(); } catch (e) { setMsg(errorMessage(e)); } };
   const toggle = (j) => act(() => api.patch(`/recruiter/jobs/${j._id}/status`, { status: j.status === 'open' ? 'closed' : 'open' }));
+  const clone = (j) => act(() => api.post(`/recruiter/jobs/${j._id}/clone`));
   const remove = (j) => window.confirm(`Delete "${j.title}"?`) && act(() => api.delete(`/recruiter/jobs/${j._id}`));
 
   return (
@@ -45,9 +46,11 @@ export default function MyJobs() {
                         <td>{formatDate(j.createdAt)}</td>
                         <td>
                           <div className="row" style={{ gap: 4, justifyContent: 'flex-end' }}>
+                            <Button to={`/recruiter/jobs/${j._id}/process`} size="sm">Hiring process</Button>
                             <Button to={`/recruiter/jobs/${j._id}/applicants`} variant="outline" size="sm">Applicants</Button>
                             <Button to={`/recruiter/jobs/${j._id}/test`} variant="ghost" size="sm">Test</Button>
                             <Button to={`/recruiter/jobs/${j._id}/edit`} variant="ghost" size="sm">Edit</Button>
+                            <Button variant="ghost" size="sm" onClick={() => clone(j)}>Clone</Button>
                             <Button variant="ghost" size="sm" onClick={() => toggle(j)}>{j.status === 'open' ? 'Close' : 'Reopen'}</Button>
                             <Button variant="ghost" size="sm" onClick={() => remove(j)}>Delete</Button>
                           </div>

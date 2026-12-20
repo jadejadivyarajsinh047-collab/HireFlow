@@ -18,6 +18,10 @@ const jobSchema = new mongoose.Schema({
   openings: { type: Number, default: 1, min: 1 },
   // fee in INR rupees; 0 = free application
   applicationFee: { type: Number, default: 0, min: 0, max: 100000 },
+  // rounds the recruiter switched on for this job (applied/selected/rejected always exist)
+  pipeline: { type: [{ type: String, enum: ['screening', 'aptitude', 'technical', 'hr'] }], default: () => ['screening', 'aptitude', 'technical', 'hr'] },
+  // last cutoff (out of 100) the recruiter applied for each round; used as the default in the Hiring process page
+  cutoffs: { resume: Number, aptitude: Number, technical: Number, hr: Number },
   status: { type: String, enum: ['draft', 'open', 'closed'], default: 'open', index: true },
   deadline: Date,
   rounds: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Round' }],
