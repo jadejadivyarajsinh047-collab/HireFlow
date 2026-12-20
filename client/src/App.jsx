@@ -3,6 +3,9 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import PageLoader from './components/common/PageLoader';
 import ProtectedRoute from './components/common/ProtectedRoute';
 import DashboardLayout from './components/layout/DashboardLayout';
+import ErrorBoundary from './components/common/ErrorBoundary';
+// Not lazy: if this file ever lacks a default export the build fails loudly instead of showing a white screen.
+import VideoCall from './pages/Shared/VideoCall';
 
 const Landing = lazy(() => import('./pages/Landing/Landing'));
 const Login = lazy(() => import('./pages/Auth/Login'));
@@ -35,7 +38,6 @@ const Activity = lazy(() => import('./pages/Admin/Activity'));
 const SavedJobs = lazy(() => import('./pages/Candidate/SavedJobs'));
 const Announcements = lazy(() => import('./pages/Admin/Announcements'));
 const HiringProcess = lazy(() => import('./pages/Recruiter/HiringProcess'));
-const VideoCall = lazy(() => import('./pages/Shared/VideoCall'));
 const Notifications = lazy(() => import('./pages/Shared/Notifications'));
 const CandidatePayments = lazy(() => import('./pages/Candidate/Payments'));
 const CandidateInterviews = lazy(() => import('./pages/Candidate/Interviews'));
@@ -45,6 +47,7 @@ const RecruiterAnalytics = lazy(() => import('./pages/Recruiter/Analytics'));
 
 export default function App() {
   return (
+    <ErrorBoundary>
     <Suspense fallback={<PageLoader />}>
       <Routes>
         <Route path="/" element={<Landing />} />
@@ -108,5 +111,6 @@ export default function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Suspense>
+    </ErrorBoundary>
   );
 }
