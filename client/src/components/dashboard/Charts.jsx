@@ -28,7 +28,7 @@ export function BarsChart({ data, xKey, yKey, label, color = PRIMARY, height = 2
         <BarChart data={data} layout={layout} margin={{ top: 8, right: 12, left: vertical ? 24 : -16, bottom: 0 }}>
           <CartesianGrid stroke="#E6EBEE" horizontal={!vertical} vertical={vertical} />
           {vertical ? <><XAxis type="number" tick={axis} allowDecimals={false} /><YAxis type="category" dataKey={xKey} tick={axis} width={90} /></>
-            : <><XAxis dataKey={xKey} tick={axis} /><YAxis tick={axis} allowDecimals={false} /></>}
+            : <><XAxis dataKey={xKey} tick={axis} interval={0} angle={-40} textAnchor="end" height={70} tickMargin={6} /><YAxis tick={axis} allowDecimals={false} /></>}
           <Tooltip formatter={(v) => [v, label]} />
           <Bar dataKey={yKey} fill={color} radius={4} />
         </BarChart>

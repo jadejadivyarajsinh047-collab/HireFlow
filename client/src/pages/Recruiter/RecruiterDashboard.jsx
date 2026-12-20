@@ -31,9 +31,9 @@ export default function RecruiterDashboard() {
               <Card title="Pipeline by stage">
                 <div style={{ height: 260 }}>
                   <ResponsiveContainer>
-                    <BarChart data={funnel} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
+                    <BarChart data={funnel} margin={{ top: 8, right: 8, left: -20, bottom: 8 }}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#e5eae7" vertical={false} />
-                      <XAxis dataKey="stage" tick={{ fontSize: 11 }} interval={0} />
+                      <XAxis dataKey="stage" tick={{ fontSize: 11 }} interval={0} angle={-40} textAnchor="end" height={70} tickMargin={6} />
                       <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                       <Tooltip />
                       <Bar dataKey="count" name="Candidates" fill="#16a37b" radius={[4, 4, 0, 0]} />
